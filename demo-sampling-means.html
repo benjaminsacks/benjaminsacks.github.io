@@ -778,6 +778,12 @@ const btnYears=`<div class="btnrow"><button class="btn primary" data-act="open" 
 function simReadout(S){ return S.tot>1?`<div class="readout"><span>days: <b>${S.tot.toLocaleString()}</b></span><span>average x̄: <b>${usd(simMean(S))}</b></span><span>SD of x̄: <b>${usd(simSD(S))}</b></span></div>`:`<div class="readout"><span>days: <b>${S.tot}</b></span></div>`; }
 const addDays=()=>`<span class="lab">Add days</span><button class="btn primary" data-act="open" data-v="1">+1</button><button class="btn primary" data-act="open" data-v="20">+1 month</button><button class="btn primary" data-act="open" data-v="250">+1 year</button><button class="btn primary" data-act="open" data-v="2500">+10 years</button><span class="sp"></span><button class="btn" data-act="resetsim">Reset</button>`;
 const X64={x0:10,x1:18,tk:1};
+function cltViz(){ let S=simAtN(); const n=st.nclt, sd=SG/Math.sqrt(n); let ax={x0:0,x1:48,tk:4};
+     if(st.zoom&&n>1){ const x0=Math.max(0,Math.floor((MU-4.2*sd)*2)/2), x1=Math.ceil((MU+4.2*sd)*2)/2; S=rebin(S,x0,x1,(x1-x0)/64); ax={x0,x1,tk:niceTick(x1-x0)}; }
+     return {cap:n===1?'n = 1: just the population':`Averages of ${n} orders`,tail:st.zoom&&n>1?'2,000 simulated days · zoomed in':'2,000 simulated days',
+     body:xhistSVG(S,{...ax,curves:[{mu:MU,sd:SG/Math.sqrt(n),cls:'alt'}],marks:[{x:MU,label:'μ = $14'}],axis:n===1?'one order total':`x̄ = average of ${n} orders`})+simReadout(S)+`<div class="legend"><span><i style="background:var(--blue)"></i>normal curve N($14, σ/√n) (dashed)</span></div>`,
+     ctl:`<span class="lab">Orders per average</span>${seg('nclt',[[1,'1'],[2,'2'],[4,'4'],[16,'16'],[30,'30'],[64,'64'],[100,'100'],[256,'256']],n)}<span class="sp"></span><span class="lab">Axis</span>${seg('zoom',[['0','$0 to $48'],['1','zoom to fit']],st.zoom?'1':'0')}`}; }
+
 
 /* --- section 3: the draggable cutoff on x̄ ~ N(14, 1) --- */
 const CX0=10.5, CX1=17.5;
@@ -820,7 +826,7 @@ function invViz(tailCtl,hide){
     ctl:(tailCtl?`<span class="lab">Tail</span>${seg('tail',[['LEFT','LEFT'],['CENTER','CENTER'],['RIGHT','RIGHT']],v.tail)}`:'')+slider('area',1,99,1,Math.round(v.area*100),'Area',f2(v.area))};
 }
 
-/* --- section 5: the t distribution --- */
+/* --- section 5: estimating mu, the t distribution --- */
 function tsimViz(){
   const S=tsSim(), n=S.n, df=n-1, pct2=S.tot?S.beyond/S.tot:0;
   return {cap:'t-scores from samples of the pop-up',tail:`n = ${n} orders per sample · pretend μ = ${usd(SECRET)}`,
@@ -845,6 +851,11 @@ function tcritViz(dfCtl){
 /* --- section 6: confidence intervals --- */
 function newFlip(){ const xb=SECRET+FSD*randn(); st.flip={xb,hit:Math.abs(xb-SECRET)<=FME}; }
 function capAdd(m){ for(let j=0;j<m;j++) st.cap.runs.unshift(sampleInt(CN,0.95)); if(st.cap.runs.length>2000) st.cap.runs.length=2000; }
+function capViz(){ if(!st.cap.runs.length) capAdd(1);
+  return {cap:'Sample after sample',tail:`n = ${CN} · 95%`,body:capCurveSVG(st.cap.runs)+forestSVG(st.cap.runs.slice(0,40),{rh:6.5,minRows:40}),
+    ctl:`<span class="lab">Run</span><button class="btn primary" data-act="cap" data-v="1">+1 sample</button><button class="btn primary" data-act="cap" data-v="20">+20</button><button class="btn primary" data-act="cap" data-v="100">+100</button><span class="sp"></span><button class="btn" data-act="capclear">Reset</button>`}; }
+/* practice thread: the weekend pop-up sample (t* in 5.8, the interval in 6.3, the test in 8.4) */
+const WK={xb:15.10,s:4.40,n:16}; WK.se=WK.s/Math.sqrt(WK.n); WK.t=tstar(.9,WK.n-1); WK.me=WK.t*WK.se; WK.lo=WK.xb-WK.me; WK.hi=WK.xb+WK.me;
 function netRuns(){ const Z=netZ(), n=st.net.n, C=st.net.C; return Z.map(z=>{ let s=0; for(let i=0;i<n;i++) s+=z[i]; const m=s/n; let q=0; for(let i=0;i<n;i++) q+=(z[i]-m)*(z[i]-m); return mkInt(SECRET+CSIG*m,CSIG*Math.sqrt(q/(n-1)),n,C); }); }
 const posToN=v=>Math.round(5*Math.pow(80,v/1000)), nToPos=n=>Math.round(1000*Math.log(n/5)/Math.log(80));   // 5 to 400
 function netViz(which){
@@ -855,7 +866,7 @@ function netViz(which){
     ctl:ctl+`<button class="btn" data-act="newnet">New samples</button>`};
 }
 
-/* --- section 7: confidence intervals and tests --- */
+/* --- section 8: confidence intervals and tests --- */
 function duInfo(){ const C=st.du.C, me=tstar(C,CDF)*CSE, lo=CXB-me, hi=CXB+me, m0=st.du.mu0, t=(CXB-m0)/CSE, p=2*(1-Tcdf(Math.abs(t),CDF)), a=Math.round((1-C)*100)/100;
   return {C,me,lo,hi,m0,t,p,a,inside:m0>=lo&&m0<=hi}; }
 function duViz(cCtl){
@@ -870,7 +881,7 @@ function duViz(cCtl){
 }
 const RLO=CXB-tstar(.90,CDF)*CSE, RHI=CXB+tstar(.90,CDF)*CSE;      // a 90% interval to "read"
 
-/* --- section 8: hypothesis test (is $15.80 unusual if μ is still $14?) --- */
+/* --- section 7: hypothesis test (is $15.80 unusual if μ is still $14?) --- */
 const HXB=15.80, HS=6, HN=45, HDF=HN-1, HSE=HS/Math.sqrt(HN), HT=(HXB-MU)/HSE, HPV=1-Tcdf(HT,HDF);
 const HX0=MU-4*HSE, HX1=MU+4*HSE;
 const HASYM={gt:'>',lt:'<',ne:raw`\ne`};
@@ -990,6 +1001,17 @@ const SECS=[
      <p class="note">Click a different day on the calendar to change the sample.</p>`; },
    enter:()=>{ st.pick=FEAT; },
    viz:()=>({cap:'μ describes the month · x̄ describes one day',tail:`${dayLab(st.pick)}: x̄ = ${usd(MONTH[st.pick].xb)}`,
+     body:`<div class="flexw"><div style="flex:1.4 1 300px">${calendarSVG({sel:st.pick,click:true,xb:true})}</div><div style="flex:1 1 280px;max-width:420px">${receiptsSVG(MONTH[st.pick].o,{max:420,k:'day'+st.pick})}</div></div>`+rcLegend()})},
+  {t:'Quick check',
+   body:()=>{ const s=(id,h)=>`<div class="sol">${rb(id,h,'Show solution','wide')}</div>`;
+     return `<div class="pq"><p>A city surveys a random sample of <b>40</b> residents and finds an average commute of <b>22 minutes</b>, with a standard deviation of <b>9 minutes</b>. Census records say the average commute for <b>all</b> residents is <b>25 minutes</b>.</p>
+     <ol type="a">
+      <li>Match each number to its symbol: 40, 22, 9, 25.${s('qc1',`n = 40 · ${XB} = 22 · ${T('s')} = 9 · ${T(raw`\mu`)} = 25`)}</li>
+      <li>Which of those numbers would change if the city surveyed a different 40 residents?${s('qc2',`${XB} = 22 and ${T('s')} = 9. They are <b>statistics</b>, so they change from sample to sample. ${T(raw`\mu`)} = 25 describes everyone and stays put.`)}</li>
+      <li>At Barrio Donas, which one changes from day to day: ${T(raw`\mu`)} or ${XB}? Click a few days on the calendar to check.${s('qc3',`${XB}. Every day is a different sample, so every day has its own ${XB}. ${T(raw`\mu`)} = $14 describes the whole month.`)}</li>
+     </ol></div>
+     <p>That last question is the whole next section: if ${XB} changes from day to day, <b>how much</b> does it change?</p>`; },
+   viz:()=>({cap:'μ describes the month · x̄ describes one day',tail:`${dayLab(st.pick)}: x̄ = ${usd(MONTH[st.pick].xb)}`,
      body:`<div class="flexw"><div style="flex:1.4 1 300px">${calendarSVG({sel:st.pick,click:true,xb:true})}</div><div style="flex:1 1 280px;max-width:420px">${receiptsSVG(MONTH[st.pick].o,{max:420,k:'day'+st.pick})}</div></div>`+rcLegend()})}
  ]},
  {tab:'Variability',t:'Sampling variability and the CLT',steps:[
@@ -1025,21 +1047,6 @@ const SECS=[
      <div class="line">${T(sxTxt)} <span class="op">=</span> ${T(S64)} <span class="op">=</span> ${T(raw`\frac{8}{8}`)} <span class="op">=</span> ${rb('sd','$1')}</div>
      <p>One order is typically about $8 from $14. A whole day’s <b>average</b> is typically only about $1 from $14. Averages are much less spread out than single orders, because big and small orders cancel out.</p>`,
    viz:()=>({cap:'The spread',tail:'σ_x̄ = $1',body:xhistSVG(sim64,{...X64,marks:[{x:MU,label:'$14'}],sdbr:{mu:MU,sd:SDX}})+simReadout(sim64),ctl:addDays()})},
-  {t:'Putting it together',
-   enter:()=>{ if(sim64.tot<1000) simAdd(sim64,1000-sim64.tot); },
-   body:()=>`<p>Together, we say the sampling distribution of ${XB} is approximately normal with</p>
-     ${D(raw`\mu_{\bar x}=\mu \qquad \sigma_{\bar x}=\frac{\sigma}{\sqrt{n}}`)}
-     <p>For Barrio Donas: ${T(raw`\bar x \sim N(\$14,\ \$1)`)}.</p>
-     <div class="def"><b>When is the normal model OK?</b><br>
-       The sample is random, and the values are independent.<br><br>
-       The sample is at most 10% of the population:<br>
-       ${T('n \\le 10\\% \\text{ of } N')}<br>
-       n = 64 and N = 64 × 250 = 16,000 <span class="note">(64 orders/day × 250 non-holiday weekdays in one year)</span><br>
-       ${rb('c3','64 ≤ 1,600 ✓')}<br><br>
-       The population is normal, <b>or</b> ${T(raw`n \ge 30`)}:<br>
-       ${rb('c4','Order totals are skewed, but n = 64 ≥ 30 ✓')}</div>
-     <p>Why does a big enough ${T('n')} rescue a skewed population? That’s the next step.</p>`,
-   viz:()=>({cap:'A normal model for x̄',tail:'N($14, $1)',body:xhistSVG(sim64,{...X64,curves:[{mu:MU,sd:SDX}],marks:[{x:MU,label:'$14'}]})+simReadout(sim64),ctl:addDays()})},
   {t:'The Central Limit Theorem',
    enter:()=>{ st.nclt=1; st.zoom=false; },
    body:()=>{ const n=st.nclt; return `<p>Single orders are <b>right-skewed</b>, so why are the daily averages bell-shaped?</p>
@@ -1049,11 +1056,34 @@ const SECS=[
      <div class="key-idea">Bigger n → more bell-shaped, and a smaller ${T(sxTxt)}. Four times the orders → half the spread: n = 16 gives $2, n = 64 gives $1.</div>
      <p class="note">Keep the axis at $0 to $48 to see the spread shrink. Switch to <b>zoom to fit</b> to see the shape up close.</p>
      <p class="note">If the population is already normal, ${XB} is normal for <b>every</b> n. The CLT is what lets us use a normal curve for skewed populations.</p>`; },
-   viz:()=>{ let S=simAtN(); const n=st.nclt, sd=SG/Math.sqrt(n); let ax={x0:0,x1:48,tk:4};
-     if(st.zoom&&n>1){ const x0=Math.max(0,Math.floor((MU-4.2*sd)*2)/2), x1=Math.ceil((MU+4.2*sd)*2)/2; S=rebin(S,x0,x1,(x1-x0)/64); ax={x0,x1,tk:niceTick(x1-x0)}; }
-     return {cap:n===1?'n = 1: just the population':`Averages of ${n} orders`,tail:st.zoom&&n>1?'2,000 simulated days · zoomed in':'2,000 simulated days',
-     body:xhistSVG(S,{...ax,curves:[{mu:MU,sd:SG/Math.sqrt(n),cls:'alt'}],marks:[{x:MU,label:'μ = $14'}],axis:n===1?'one order total':`x̄ = average of ${n} orders`})+simReadout(S)+`<div class="legend"><span><i style="background:var(--blue)"></i>normal curve N($14, σ/√n) (dashed)</span></div>`,
-     ctl:`<span class="lab">Orders per average</span>${seg('nclt',[[1,'1'],[2,'2'],[4,'4'],[10,'10'],[30,'30'],[64,'64'],[256,'256']],n)}<span class="sp"></span><span class="lab">Axis</span>${seg('zoom',[['0','$0 to $48'],['1','zoom to fit']],st.zoom?'1':'0')}`}; }}
+   viz:cltViz},
+  {t:'Putting it together',
+   enter:()=>{ if(sim64.tot<1000) simAdd(sim64,1000-sim64.tot); },
+   body:()=>`<p>Center, spread, and shape: together, we say the sampling distribution of ${XB} is approximately normal with</p>
+     ${D(raw`\mu_{\bar x}=\mu \qquad \sigma_{\bar x}=\frac{\sigma}{\sqrt{n}}`)}
+     <p>For Barrio Donas: ${T(raw`\bar x \sim N(\$14,\ \$1)`)}.</p>
+     <div class="def"><b>When is the normal model OK?</b><br>
+       The sample is random, and the values are independent.<br><br>
+       The sample is at most 10% of the population:<br>
+       ${T('n \\le 10\\% \\text{ of } N')}<br>
+       n = 64 and N = 64 × 250 = 16,000 <span class="note">(64 orders/day × 250 non-holiday weekdays in one year)</span><br>
+       ${rb('c3','64 ≤ 1,600 ✓')}<br><br>
+       The population is normal, <b>or</b> ${T(raw`n \ge 30`)} (the CLT):<br>
+       ${rb('c4','Order totals are skewed, but n = 64 ≥ 30 ✓')}</div>
+     <p class="note">The last condition is the CLT from the previous step: with n ≥ 30, a skewed population is no problem.</p>`,
+   viz:()=>({cap:'A normal model for x̄',tail:'N($14, $1)',body:xhistSVG(sim64,{...X64,curves:[{mu:MU,sd:SDX}],marks:[{x:MU,label:'$14'}]})+simReadout(sim64),ctl:addDays()})},
+  {t:'Practice',
+   enter:()=>{ st.nclt=16; st.zoom=true; },
+   body:()=>{ const s=(id,h)=>`<div class="sol">${rb(id,h,'Show solution','wide')}</div>`;
+     return `<p>Order totals still have ${T(raw`\mu=\$14`)} and ${T(raw`\sigma=\$8`)}, and they are right-skewed. Use the visual to check your answers: pick the n from the question.</p>
+     <div class="pq"><ol type="a">
+      <li>A slow weekday has only <b>16 orders</b>. Find ${T(mxTxt)} and ${T(sxTxt)}. Is a normal model OK for that day’s ${XB}?${s('vp1',`${T(raw`\mu_{\bar x}=\$14`)} and ${T(raw`\sigma_{\bar x}=8/\sqrt{16}=\$2`)}. A normal model is <b>not</b> safe: the population is skewed and n = 16 &lt; 30. In the visual (n = 16, zoomed in) you can still see a little right skew.`)}</li>
+      <li>Saturdays are busier: about <b>100 orders</b>. Describe the sampling distribution of a Saturday’s ${XB}.${s('vp2',`Approximately normal (n = 100 ≥ 30, so the CLT applies) with ${T(raw`\mu_{\bar x}=\$14`)} and ${T(raw`\sigma_{\bar x}=8/\sqrt{100}=\$0.80`)}: ${T(raw`\bar x\sim N(\$14,\ \$0.80)`)}.`)}</li>
+      <li>How many orders would a day need for ${T(raw`\sigma_{\bar x}`)} to be <b>$0.50</b>?${s('vp3',`${T(raw`8/\sqrt n=0.5`)} → ${T(raw`\sqrt n=16`)} → <b>n = 256</b>. Four times the 64 orders cuts the spread in half again.`)}</li>
+      <li>True or false: with n = 64, a single order total follows ${T(raw`N(\$14,\ \$1)`)}.${s('vp4',`<b>False.</b> Single orders are still right-skewed with ${T(raw`\sigma=\$8`)}. The CLT is about the <b>average</b> of 64 orders.`)}</li>
+     </ol></div>
+     <p>Next: now that we know ${T(raw`\bar x\sim N(\$14,\ \$1)`)}, we can find the probability of a good or bad day.</p>`; },
+   viz:cltViz}
  ]},
  {tab:'normalcdf',t:'Probabilities from a sampling distribution',steps:[
   {t:'Drag the cutoff',
@@ -1100,7 +1130,7 @@ const SECS=[
    body:()=>`<p>Remember ${T(raw`\bar x\sim N(\$14,\ \$1)`)} for a weekday of 64 orders.</p>
      <div class="pq"><ol type="a">
       <li>What is the probability that a day’s average order is <b>between $13.50 and $15</b>?<div class="sol">${rb('rm1',`normalcdf(13.5, 15, 14, 1) ≈ <b>${f4(ncdf(13.5,15,MU,SDX))}</b>`,'Show solution','wide')}</div></li>
-      <li>Saturdays are busier: about <b>100 orders</b>, with the same ${T(raw`\mu`)} and ${T(raw`\sigma`)}. What is ${T(raw`\sigma_{\bar x}`)}, and what is the probability a Saturday’s average is <b>more than $15.50</b>?<div class="sol">${rb('rm2',`${T(raw`\sigma_{\bar x}=8/\sqrt{100}=0.8`)}. normalcdf(15.5, 999, 14, 0.8) ≈ <b>${f4(ncdf(15.5,999,MU,0.8))}</b>, less than half the weekday chance (0.0668). Bigger n → averages stay closer to $14.`,'Show solution','wide')}</div></li>
+      <li>Remember Saturdays from 2.8: about <b>100 orders</b>, so ${T(raw`\bar x\sim N(\$14,\ \$0.80)`)}. What is the probability a Saturday’s average is <b>more than $15.50</b>?<div class="sol">${rb('rm2',`normalcdf(15.5, 999, 14, 0.8) ≈ <b>${f4(ncdf(15.5,999,MU,0.8))}</b>, less than half the weekday chance (0.0668). Bigger n → averages stay closer to $14.`,'Show solution','wide')}</div></li>
       <li>What is the probability a weekday’s sales (64 orders) top <b>$1,000</b>?<div class="sol">${rb('rm3',`Sales over $1,000 means ${T(raw`\bar x>1000/64=15.625`)}.<br>normalcdf(15.625, 999, 14, 1) ≈ <b>${f4(ncdf(15.625,999,MU,SDX))}</b>, about 1 weekday in 19.`,'Show solution','wide')}</div></li>
      </ol></div>`,
    enter:()=>{ resetPlay('normalcdf'); st.cut.mode='btw'; st.cut.lo=13.5; st.cut.a=15; },
@@ -1157,23 +1187,44 @@ const SECS=[
    enter:()=>{ resetPlay('invNorm'); st.inv.tail='CENTER'; st.inv.area=0.9; },
    viz:()=>playViz({nomodes:true,inv:true})}
  ]},
- {tab:'t distribution',t:'When σ is unknown: the t distribution',steps:[
-  {t:'When σ is unknown',
-   body:()=>`<p>So far we knew ${T(raw`\sigma=\$8`)} from years of sales. In real life we almost never know ${T(raw`\sigma`)}.</p>
-     <p>Let’s say the owner sets up a <b>pop-up stand</b> near a college campus. Nobody knows the average order there, or how spread out the orders are. All they have is a random sample of <b>${CN} orders</b> (the dots in the visual):</p>
+ {tab:'Estimating μ',t:'Estimating an unknown mean: from 1.96 to t*',steps:[
+  {t:'A new question: what is μ?',
+   body:()=>`<p>So far we <b>knew</b> ${T(raw`\mu=\$14`)} and asked how a day’s ${XB} behaves. Now let’s turn the question around: what if we <b>don’t</b> know ${T(raw`\mu`)}?</p>
+     <p>Let’s say the owner sets up a <b>pop-up stand</b> near a college campus. Nobody knows the average order there. To find out, they take a random sample of <b>${CN} orders</b> (the dots in the visual):</p>
      <div class="line">${XB} <span class="op">=</span> ${rb('t_x',usd(CXB))} <span class="op">·</span> ${T('s')} <span class="op">=</span> ${rb('t_s',usd(CS))}</div>
-     <p>We can’t compute ${T(raw`\sigma/\sqrt n`)} without ${T(raw`\sigma`)}, so we use the sample standard deviation ${T('s')} in its place. That estimate is called the ${hl('se','<b>standard error</b>')}:</p>
+     <p>${XB} is our best single guess for ${T(raw`\mu`)}, the mean of <i>all</i> pop-up orders. A single best guess like this is called a <b>point estimate</b>.</p>
+     <div class="key-idea">Population: all pop-up orders, ${T(raw`\mu`)} = ? &nbsp;·&nbsp; Sample: these 25 orders, ${XB} = ${usd(CXB)}</div>`,
+   viz:()=>({cap:'A random sample at the pop-up',tail:`n = ${CN} orders`,body:dotplotSVG(CSAMP,{xb:!!st.rev.t_x,sbar:!!st.rev.t_s})+mnlineSVG({xb:st.rev.t_x?CXB:null,unknown:true,h:150})})},
+  {t:'Wiggle room',
+   body:()=>`<p>Would you bet that the pop-up’s true mean is <i>exactly</i> ${usd(CXB)}? Probably not. Section 2 showed that ${XB} changes from sample to sample, so a different 25 orders would give a different ${XB}.</p>
+     <p>So we add some wiggle room: ${XB} plus or minus something. Say ±$1, which gives ($11.40, $13.40). Drag the slider to change it.</p>
+     <p>How much wiggle room is enough? Too little and we’ll probably miss ${T(raw`\mu`)}. Too much and the interval is useless (“somewhere between $0 and $50”).</p>
+     <div class="key-idea">Our goal is a <b>process</b> for choosing the wiggle room, so we know how often the interval would capture the true mean.</div>`,
+   viz:()=>({cap:'Point estimate ± wiggle room',tail:`± ${usd(st.wig)}`,body:mnlineSVG({xb:CXB,lo:CXB-st.wig,hi:CXB+st.wig,ends:true,unknown:true}),ctl:slider('wig',0,40,1,Math.round(st.wig*10),'Wiggle room','± '+usd(st.wig))})},
+  {t:'Borrow the middle 95%',
+   enter:()=>{ if(!st.flip) newFlip(); },
+   body:()=>`<p>We already have the tool. In section 4 we found that on 95% of days, ${XB} lands within <b>1.96</b> standard deviations of ${T(raw`\mu`)}: $14 ± 1.96 × $1, or $12.04 to $15.96.</p>
+     <p>Flip that around: if ${XB} is within 1.96${T(sxTxt)} of ${T(raw`\mu`)}, then ${T(raw`\mu`)} is within 1.96${T(sxTxt)} of ${XB}. It’s the same distance either way.</p>
+     <p>So if we reach 1.96${T(sxTxt)} out from ${XB} in both directions, we’ll catch ${T(raw`\mu`)} for 95% of samples. Click <b>New sample</b> a few times: the two answers always match. Use <b>Show me a miss</b> to check that they match then too.</p>
+     <div class="pq"><p><b>Your turn.</b> Pretend we knew ${T(raw`\sigma=\$5`)} at the pop-up. Then ${T(raw`\sigma_{\bar x}=5/\sqrt{25}=\$1`)}. What interval do we get?</p>
+     <div class="sol">${rb('fl1',`${T(raw`12.40\pm 1.96(1)`)} = <b>(${usd(CXB-FME)}, ${usd(CXB+FME)})</b>`,'Show solution','wide')}</div></div>
+     <p class="note">The catch: we <b>don’t</b> know σ. The next four steps fix that.</p>`,
+   viz:()=>({cap:'The same distance, both directions',tail:'pretend we know μ and σ',body:flipSVG(st.flip),ctl:`<button class="btn primary" data-act="flip">New sample</button><button class="btn" data-act="flipmiss">Show me a miss</button>`})},
+  {t:'σ is unknown: the standard error',
+   body:()=>`<p>In real life we almost never know ${T(raw`\sigma`)}. All we have is the sample, and its standard deviation ${T('s')} = ${usd(CS)}.</p>
+     <p>So we use ${T('s')} in place of ${T(raw`\sigma`)}. The estimated spread of ${XB} is called the ${hl('se','<b>standard error</b>')}:</p>
      ${D(raw`SE=\frac{s}{\sqrt{n}}`)}
-     <div class="line">SE <span class="op">=</span> ${T(raw`\frac{5}{\sqrt{25}}`)} <span class="op">=</span> ${rb('t_se','$1.00')}</div>
-     <p class="note">Same idea as Demo 7: we didn’t know p, so we plugged in p̂. Here we don’t know σ, so we plug in s.</p>`,
-   viz:()=>({cap:'A random sample at the pop-up',tail:`n = ${CN} orders`,body:dotplotSVG(CSAMP,{xb:!!st.rev.t_x,sbar:!!st.rev.t_s})})},
+     <div class="line">SE <span class="op">=</span> ${T(raw`\frac{5.00}{\sqrt{25}}`)} <span class="op">=</span> ${rb('ci_se',usd(CSE))}</div>
+     <p class="note">Same idea as Demo 7: we didn’t know p, so we plugged in p̂. Here we don’t know σ, so we plug in s.</p>
+     <p>So can we just use ${T(raw`12.40\pm 1.96\times SE`)}? Almost, but not quite. The next step shows why.</p>`,
+   viz:()=>({cap:'Standard error',tail:'measured from x̄',body:mnlineSVG({xb:CXB,se:st.rev.ci_se?CSE:null,unknown:true})})},
   {t:'Using s adds wiggle',
    enter:()=>{ st.tsn=5; },
-   body:()=>`<p>With ${T(raw`\sigma`)} known, the z-score ${T(raw`z=\frac{\bar x-\mu}{\sigma/\sqrt n}`)} follows the standard normal curve. Swap in ${T('s')} and we get the <b>t statistic</b>:</p>
+   body:()=>`<p>With ${T(raw`\sigma`)} known, the z-score ${T(raw`z=\frac{\bar x-\mu}{\sigma/\sqrt n}`)} follows the standard normal curve, and 95% of samples land within ±1.96. Swap in ${T('s')} and we get the <b>t statistic</b>:</p>
      ${D(raw`t=\frac{\bar x-\mu}{s/\sqrt{n}}`)}
      <p>The catch: ${T('s')} changes from sample to sample too. Sometimes it comes out small, which makes ${T('t')} land far from 0.</p>
      <p>The visual pretends we know the truth at the pop-up (${T(raw`\mu=\$12.75`)}) and takes many small samples. For each one it computes ${T('t')}. With a normal curve, 5% would land beyond ±1.96. Check the readout.</p>
-     <div class="key-idea">Using ${T('s')} instead of ${T(raw`\sigma`)} adds variability, especially with small samples. The normal curve is too skinny. We need a curve with <b>heavier tails</b>.</div>
+     <div class="key-idea">Using ${T('s')} instead of ${T(raw`\sigma`)} adds variability, especially with small samples. ±1.96 isn’t far enough to catch 95%. We need a curve with <b>heavier tails</b>.</div>
      <p class="note">Try 3, 5, 10 and 30 orders per sample. With bigger samples, ${T('s')} is a better estimate of ${T(raw`\sigma`)}, and the t-scores get closer to normal.</p>`,
    viz:tsimViz},
   {t:'The t distribution',
@@ -1185,28 +1236,12 @@ const SECS=[
       <tr><td>3.</td><td>Symmetric and centered at 0.</td></tr>
       <tr><td>4.</td><td>More spread out than the normal curve: more area in the tails.</td></tr>
       <tr><td>5.</td><td>Gets closer to the standard normal as df grows.</td></tr></tbody></table>
+     <p>For the pop-up sample, n = 25, so df = ${rb('t_df','24')}. Set the slider to 24: the t curve is already close to the normal, but its tails are a little fatter.</p>
      <div class="aside"><b>Why “Student”?</b> William Gosset worked for the Guinness Brewery, testing small batches of beer. He found the normal curve didn’t work for small samples when σ was estimated, so he worked out a new curve. Guinness didn’t want competitors to know, so he published under the pen name “Student.”</div>`,
    viz:tnViz},
-  {t:'tcdf',
-   enter:()=>{ resetPlay('tcdf'); },
-   body:()=>`<p>Areas under a t curve come from <b>tcdf</b>. It works like normalcdf, but the curve is always centered at 0, so you give it a t-score and the df instead of μ and σ:</p>
-     <div class="cmd">tcdf(<b>lower</b>, <b>upper</b>, <b>df</b>)</div>
-     <p>Let’s find ${T(raw`P(T > 2.064)`)} with df = 24:</p>
-     <ol class="ksteps">
-      <li>Press ${key2()}, then ${key('vars')} (<b>distr</b>).</li>
-      <li>Choose <b>6:tcdf(</b>.</li>
-      <li>Fill in the lines:
-        <div class="line">lower: <code>2.064</code><br>upper: <code>999</code><br>df: <code>24</code></div></li>
-      <li>Move down to <b>Paste</b> and press ${key('enter')} twice.</li>
-     </ol>
-     ${older(`Type <code>tcdf(2.064,999,24)</code> on the home screen.`)}
-     <p>${rb('tc1',`≈ ${f4(tcdf(2.064,999,24))}. Under the normal curve, P(Z &gt; 2.064) is only ${f4(1-Phi(2.064))}: the t curve has more area in its tails.`,'Show the answer','wide')}</p>
-     <div class="pq"><p><b>Your turn.</b> Find ${T(raw`P(T < -1.5)`)} with df = 9.</p><div class="sol">${rb('tc2',`tcdf(−999, −1.5, 9) ≈ <b>${f4(Tcdf(-1.5,9))}</b>`,'Show solution','wide')}</div></div>
-     <p class="note">We’ll use tcdf for p-values in section 8.</p>`,
-   viz:()=>playViz({nomodes:true})},
-  {t:'invT and t*',
+  {t:'The critical value t*',
    enter:()=>{ resetPlay('invT'); st.C=0.95; st.tdf=24; },
-   body:()=>`<p>Going backwards, from an area to a t-score, uses <b>invT</b>. For confidence intervals we need the ${T('t^*')} that leaves the middle ${T('C')} between ${T('-t^*')} and ${T('t^*')}.</p>
+   body:()=>`<p>The “95%” is the <b>confidence level</b>, ${T('C')}: how often our process should catch ${T(raw`\mu`)}. In place of 1.96 we now need the ${T('t^*')} that leaves the middle ${T('C')} between ${T('-t^*')} and ${T('t^*')} on the t curve.</p>
      <div class="cmd">invT(<b>area to the left</b>, <b>df</b>)</div>
      <p>invT has no Tail option, so give it the area to the <b>left</b> of ${T('t^*')}: the middle C plus the left tail, ${T(raw`1-\frac{1-C}{2}`)}. For 95%: ${T(raw`1-\frac{0.05}{2}=0.975`)}.</p>
      <ol class="ksteps">
@@ -1215,59 +1250,39 @@ const SECS=[
       <li>Fill in: area: <code>0.975</code>, df: <code>24</code></li>
       <li>Move down to <b>Paste</b> and press ${key('enter')} twice.</li>
      </ol>
+     <div class="line">${T('t^*')} <span class="op">=</span> ${rb('ci_t',f4(CT))}</div>
      ${older(`The TI-84 Plus has invT (OS 2.30 or newer): type <code>invT(0.975,24)</code>. The TI-83 Plus has no invT: use a t table, row df = 24, column 0.025.`)}
      <table class="mini"><thead><tr><th>df</th><th>90%</th><th>95%</th><th>99%</th></tr></thead><tbody>
       ${[4,9,24,99].map(df=>`<tr><td>${df}</td>${[.9,.95,.99].map(C=>`<td class="c">${f3(tstar(C,df))}</td>`).join('')}</tr>`).join('')}
       <tr><td>${T('z^*')}</td>${[.9,.95,.99].map(C=>`<td class="c">${f3(zstar(C))}</td>`).join('')}</tr></tbody></table>
-     <p>${T('t^*')} is always bigger than ${T('z^*')}, and the gap shrinks as df grows.</p>
-     <div class="pq"><p><b>Your turn.</b> Find ${T('t^*')} for 99% confidence with n = 10.</p><div class="sol">${rb('it1',`df = 9. invT(0.995, 9) ≈ <b>${f4(invT(.995,9))}</b>`,'Show solution','wide')}</div></div>`,
+     <p>${T('t^*')} is always bigger than ${T('z^*')}: that’s the extra reach we need for using ${T('s')}. The gap shrinks as df grows.</p>`,
+   viz:()=>playViz({nomodes:true,viz:tcritViz(true)})},
+  {t:'Practice',
+   enter:()=>{ resetPlay('invT'); st.C=0.90; st.tdf=15; },
+   body:()=>{ const s=(id,h)=>`<div class="sol">${rb(id,h,'Show solution','wide')}</div>`;
+     return `<div class="pq"><p>The owner also runs the pop-up on weekends. A random sample of <b>${WK.n}</b> weekend orders gives ${XB} = <b>${usd(WK.xb)}</b> and ${T('s')} = <b>${usd(WK.s)}</b>.</p>
+     <ol type="a">
+      <li>What is the point estimate for the mean weekend order?${s('ek1',`${XB} = <b>${usd(WK.xb)}</b>`)}</li>
+      <li>Find the standard error.${s('ek2',`${T(raw`SE=\frac{4.40}{\sqrt{16}}=\frac{4.40}{4}=`)} <b>${usd(WK.se)}</b>`)}</li>
+      <li>Find df and ${T('t^*')} for <b>90%</b> confidence.${s('ek3',`df = 16 − 1 = 15. invT(0.95, 15) → ${T('t^*')} ≈ <b>${f3(WK.t)}</b>`)}</li>
+      <li>For 90% confidence, ${T('z^*')} = 1.645. Why is ${T('t^*')} bigger?${s('ek4','We estimated σ with s, which adds uncertainty. The t curve has heavier tails, so we have to reach farther out to keep the middle 90%. With only 15 df, the difference is noticeable.')}</li>
+      <li>Find ${T('t^*')} for <b>99%</b> confidence with n = 10.${s('ek5',`df = 9. invT(0.995, 9) ≈ <b>${f4(invT(.995,9))}</b>`)}</li>
+     </ol></div>
+     <p class="note">Keep your answers: we’ll finish the weekend interval in section 6.</p>`; },
    viz:()=>playViz({nomodes:true,viz:tcritViz(true)})}
  ]},
  {tab:'CIs',t:'Confidence intervals for μ',steps:[
-  {t:'When μ is unknown',
-   body:()=>`<p>Back to the pop-up stand. The owner wants to know the average order total for <i>all</i> pop-up orders, ${T(raw`\mu`)}, to decide whether the stand is worth running.</p>
-     <p>From the random sample of <b>${CN}</b> orders:</p>
-     <div class="line">${XB} <span class="op">=</span> ${rb('ci_x',usd(CXB))}</div>
-     <p>That’s our best single guess for ${T(raw`\mu`)}, called a <b>point estimate</b>.</p>`,
-   viz:()=>({cap:'One sample',tail:`n = ${CN}`,body:dotplotSVG(CSAMP,{xb:true})+mnlineSVG({xb:st.rev.ci_x?CXB:null,unknown:true,h:150})})},
-  {t:'Wiggle room',
-   body:()=>`<p>Would you bet that the pop-up’s true mean is <i>exactly</i> $12.40? Probably not. A different 25 orders would give a different ${XB}.</p>
-     <p>So we add some wiggle room: ${XB} plus or minus something, say ±$1, giving ($11.40, $13.40). Drag the slider to change it.</p>
-     <div class="key-idea">Our goal is a <b>process</b> for choosing the wiggle room, so we know how often the interval would capture the true mean.</div>`,
-   viz:()=>({cap:'Point estimate ± wiggle room',tail:`± ${usd(st.wig)}`,body:mnlineSVG({xb:CXB,lo:CXB-st.wig,hi:CXB+st.wig,ends:true,unknown:true}),ctl:slider('wig',0,40,1,Math.round(st.wig*10),'Wiggle room','± '+usd(st.wig))})},
-  {t:'A better way to wiggle',
-   enter:()=>{ if(!st.flip) newFlip(); },
-   body:()=>`<p>From section 4: for 95% of samples, ${XB} lands within <b>1.96</b> standard deviations of ${T(raw`\mu`)}.</p>
-     <p>Flip that around: if ${XB} is within 1.96σ of ${T(raw`\mu`)}, then ${T(raw`\mu`)} is within 1.96σ of ${XB}. It’s the same distance either way.</p>
-     <p>So if we reach 1.96σ out from ${XB} in both directions, we’ll catch ${T(raw`\mu`)} for 95% of samples. Click <b>New sample</b> a few times: the two answers always match. Use <b>Show me a miss</b> to check that they match then too.</p>
-     <p class="note">This picture pretends we know σ. Next we fix that.</p>`,
-   viz:()=>({cap:'The same distance, both directions',tail:'pretend we know μ and σ',body:flipSVG(st.flip),ctl:`<button class="btn primary" data-act="flip">New sample</button><button class="btn" data-act="flipmiss">Show me a miss</button>`})},
-  {t:'Confidence and t*',
-   enter:()=>{ resetPlay('invT'); st.C=0.95; },
-   body:()=>`<p>That “95%” is the <b>confidence level</b>, ${T('C')}: how often our process should succeed.</p>
-     <p>With σ known, we’d use ${T('z^*')} = 1.96. We <b>don’t</b> know σ (we’ll use ${T('s')}), so section 5 says to use the t distribution with ${T('df = n - 1 = 24')}:</p>
-     <div class="cmd">invT(<b>0.975</b>, <b>24</b>)</div>
-     <div class="line">${T('t^*')} <span class="op">=</span> ${rb('ci_t',f4(CT))}</div>
-     <table class="mini"><thead><tr><th>C</th><th>90%</th><th>95%</th><th>99%</th></tr></thead><tbody>
-      <tr><td>${T('t^*')} (df 24)</td><td>${rb('t90',f3(tstar(.9,24)))}</td><td>${rb('t95',f3(tstar(.95,24)))}</td><td>${rb('t99',f3(tstar(.99,24)))}</td></tr>
-      <tr><td>${T('z^*')}</td><td class="c">1.645</td><td class="c">1.960</td><td class="c">2.576</td></tr></tbody></table>
-     <p class="note">Slide the confidence level in the visual, or type into the calculator.</p>`,
-   viz:()=>playViz({nomodes:true,viz:tcritViz(false)})},
-  {t:'Standard error',
-   body:()=>`<p>Next we need the spread. With σ known it would be ${T(raw`\sigma/\sqrt n`)}. We plug in ${T('s')} instead, which gives the ${hl('se','<b>standard error</b>')}:</p>
-     ${D(raw`SE=\frac{s}{\sqrt{n}}`)}
-     <div class="line">SE <span class="op">=</span> ${T(raw`\frac{5.00}{\sqrt{25}}`)} <span class="op">=</span> ${rb('ci_se',usd(CSE))}</div>`,
-   viz:()=>({cap:'Standard error',tail:'measured from x̄',body:mnlineSVG({xb:CXB,se:st.rev.ci_se?CSE:null,unknown:true})})},
   {t:'Build the interval',
-   body:()=>`<p>Now put it together. The <b>margin of error</b> is how far we reach out from ${XB}:</p>
+   body:()=>`<p>Now put the pieces together. The <b>margin of error</b> is how far we reach out from ${XB}:</p>
      ${D(raw`ME = t^*\times SE = t^*\frac{s}{\sqrt{n}}`)}
      <div class="line">ME <span class="op">=</span> ${f3(CT)} <span class="op">×</span> 1.00 <span class="op">=</span> ${rb('me',f4(CME))}</div>
      ${D(raw`\bar x \pm ME`)}
      <div class="line">12.40 ± ${f4(CME)} <span class="op">=</span> ( ${rb('lo',f4(CLO))} , ${rb('hi',f4(CHI))} )</div>
      ${st.rev.lo&&st.rev.hi?`<div class="key-idea">We are 95% confident that the mean order total for all pop-up orders is between ${usd(CLO)} and ${usd(CHI)}.</div>`:''}
+     <p class="note">Pretending σ was known, we reached out ±1.96. Using s, we reach out ±${f3(CME)}: a little wider. That’s the price of not knowing σ.</p>
      <div class="def"><b>Check first.</b> Random sample ✓. 25 orders is less than 10% of all pop-up orders ✓. Normal population or big enough n:
        <ul style="margin:.3em 0"><li>n &lt; 15: the data should look close to normal.</li><li>15 ≤ n ≤ 40: fine if the data are unimodal and roughly symmetric.</li><li>n &gt; 40: fine even if the data are skewed.</li></ul>
-       Here n = 25, and the dot plot (section 5) is single-peaked and roughly symmetric ✓.</div>`,
+       Here n = 25, and the dot plot from 5.1 is single-peaked and roughly symmetric ✓.</div>`,
    viz:()=>{ const me=st.rev.me, ends=st.rev.lo&&st.rev.hi; return {cap:'95% confidence interval',tail:'x̄ ± ME',body:mnlineSVG({xb:CXB,lo:me?CLO:null,hi:CHI,me:!!me,ends,unknown:true})}; }},
   {t:'TInterval',
    enter:()=>{ resetPlay('tint'); },
@@ -1282,6 +1297,18 @@ const SECS=[
      </ol>
      <p class="note">TInterval finds t* and the df for you. Use it to check your work, but know how to build the interval by hand. Exams ask for t*, SE, and ME separately.</p>`,
    viz:()=>playViz({nomodes:true,viz:{body:mnlineSVG({xb:CXB,lo:CLO,hi:CHI,ends:true,h:170,axis:''})}})},
+  {t:'Practice: the weekend interval',
+   enter:()=>{ resetPlay('tint'); },
+   body:()=>{ const s=(id,h)=>`<div class="sol">${rb(id,h,'Show solution','wide')}</div>`;
+     return `<div class="pq"><p>Back to the weekend sample from 5.8: <b>${WK.n}</b> orders, ${XB} = <b>${usd(WK.xb)}</b>, ${T('s')} = <b>${usd(WK.s)}</b>. A dot plot of the 16 orders is single-peaked and roughly symmetric. You already found SE = ${usd(WK.se)} and, for 90%, ${T('t^*')} = ${f3(WK.t)}.</p>
+     <ol type="a">
+      <li>Check the conditions.${s('cw1','Random sample ✓. 16 orders is less than 10% of all weekend orders ✓. n = 16 is between 15 and 40, and the data are unimodal and roughly symmetric ✓.')}</li>
+      <li>Find the margin of error.${s('cw2',`ME = ${f3(WK.t)} × ${f2(WK.se)} ≈ <b>${f4(WK.me)}</b>`)}</li>
+      <li>Build the 90% confidence interval.${s('cw3',`${f2(WK.xb)} ± ${f4(WK.me)} = <b>(${f2(WK.lo)}, ${f2(WK.hi)})</b>`)}</li>
+      <li>Interpret the interval in context.${s('cw4',`We are 90% confident that the mean order total for all weekend pop-up orders is between ${usd(WK.lo)} and ${usd(WK.hi)}.`)}</li>
+      <li>Check your work with TInterval in the visual.${s('cw5',`x̄: 15.1, Sx: 4.4, n: 16, C-Level: 0.9 → (${f4(WK.lo)}, ${f4(WK.hi)}) ✓`)}</li>
+     </ol></div>`; },
+   viz:()=>playViz({nomodes:true})},
   {t:'What does 95% confident mean?',
    enter:()=>{ if(!st.cap.runs.length) capAdd(1); },
    body:()=>{ const R=st.cap.runs, h=R.filter(r=>r.hit).length;
@@ -1289,8 +1316,7 @@ const SECS=[
      <div class="big">caught: <b>${h}</b> of ${R.length} (${R.length?pct(h/R.length):'–'})</div>
      <p>About 95% of the intervals catch ${T(raw`\mu`)}. Most misses come from the <b>more extreme</b> ${XB}’s, out in the tails (top). A sample with an unusually small ${T('s')} can also miss, because its interval comes out too narrow.</p>
      <div class="key-idea">95% confidence is about the <b>process</b>: about 95% of intervals built this way contain ${T(raw`\mu`)}. Any one interval either does or doesn’t, and in real life we never get to find out which.</div>`; },
-   viz:()=>({cap:'Sample after sample',tail:`n = ${CN} · 95%`,body:capCurveSVG(st.cap.runs)+forestSVG(st.cap.runs.slice(0,40),{rh:6.5,minRows:40}),
-     ctl:`<span class="lab">Run</span><button class="btn primary" data-act="cap" data-v="1">+1 sample</button><button class="btn primary" data-act="cap" data-v="20">+20</button><button class="btn primary" data-act="cap" data-v="100">+100</button><span class="sp"></span><button class="btn" data-act="capclear">Reset</button>`})},
+   viz:capViz},
   {t:'Bigger net, more confident',
    enter:()=>{ st.net.n=25; },
    body:()=>`<p>Think of the interval as a <b>net</b> and ${T(raw`\mu`)} as a <b>fish</b>.</p>
@@ -1306,56 +1332,27 @@ const SECS=[
      <p>With more data, one weird order can’t throw off the average much. Slide the number of orders sampled.</p>
      <div class="key-idea">Bigger n → smaller SE → smaller ME → narrower interval</div>
      <p>Because n sits under a square root, you need about <b>4 times</b> the orders to cut the width in half. Compare n = 25 and n = 100. (With small samples, t* also shrinks as n grows, which narrows the interval a little more.)</p>`,
-   viz:()=>netViz('n')}
- ]},
- {tab:'CI ↔ test',t:'Using a confidence interval to make a decision',steps:[
-  {t:'Does the interval contain $14?',
-   enter:()=>{ st.du.mu0=14; st.du.C=0.95; },
-   body:()=>`<p>The owner’s main shop averages ${T(raw`\$14`)} an order. Is the pop-up’s mean <b>different</b> from $14? That’s a two-sided test:</p>
-     <div class="line">${T(raw`H_0:\ \mu=14`)} <span class="op">·</span> ${T(raw`H_A:\ \mu\ne 14`)}</div>
-     <p>The 95% interval (${usd(CLO)}, ${usd(CHI)}) holds the believable values of ${T(raw`\mu`)}. Is $14 one of them?</p>
-     <p>${rb('du1',`Yes: $14 is inside the interval, so $14 is a believable value for μ. <b>Fail to reject</b> ${T('H_0')} at α = 0.05. There is not sufficient evidence that the pop-up’s mean order total is different from $14.`,'Decide','wide')}</p>
-     <p>Now drag μ₀ in the visual, or click <b>μ₀ = $15</b>. $15 is outside the interval, so we would <b>reject</b> ${T(raw`H_0:\ \mu=15`)}.</p>
-     <p class="note">The readout runs the actual two-sided t test for each μ₀. Watch the p-value cross 0.05 exactly where μ₀ crosses an end of the interval.</p>`,
-   viz:()=>duViz(false)},
-  {t:'Matching C and α',
-   body:()=>`<p>The match works because a C% interval and a two-sided test at ${T(raw`\alpha=1-C`)} use the same cutoff ${T('t^*')}.</p>
-     <table class="mini"><thead><tr><th>confidence level</th><th>matches a two-sided test at</th></tr></thead><tbody>
-      <tr><td>90%</td><td>${T(raw`\alpha = 0.10`)}</td></tr><tr><td>95%</td><td>${T(raw`\alpha = 0.05`)}</td></tr><tr><td>99%</td><td>${T(raw`\alpha = 0.01`)}</td></tr></tbody></table>
-     <div class="key-idea">μ₀ <b>inside</b> the C% interval → fail to reject ${T('H_0')} at ${T(raw`\alpha=1-C`)}.<br>μ₀ <b>outside</b> → reject ${T('H_0')}.</div>
-     <p>Switch between 90%, 95%, and 99% in the visual. A higher confidence level makes a wider interval, so it’s harder to reject: you need stronger evidence when α is smaller.</p>
-     <p class="note">This only works for <b>two-sided</b> tests (${T(raw`\ne`)}). For a one-sided test, use the five steps in section 8.</p>
-     <div class="pq"><p><b>Try it.</b> A two-sided test of ${T(raw`H_0:\ \mu=77`)} gives a p-value of <b>0.06</b>. Which intervals contain 77?</p>
-      <div class="sol">${rb('du2','p = 0.06 is bigger than 0.05 and 0.01, so we fail to reject at those levels: the <b>95% and 99%</b> intervals contain 77. It is smaller than 0.10, so we reject at α = 0.10: the <b>90%</b> interval does <b>not</b> contain 77.','Show solution','wide')}</div></div>`,
-   viz:()=>duViz(true)},
-  {t:'Reading an interval',
-   body:()=>`<p>Sometimes you’re handed an interval and asked to work backwards. Let’s say another analyst used the same pop-up sample (${T(raw`n=25`)}, ${T(raw`s=\$5`)}) and reported (${usd(RLO)}, ${usd(RHI)}), but forgot to say the confidence level.</p>
-     <ol>
-      <li>${XB} is the <b>midpoint</b>: ${T(raw`\frac{${RLO.toFixed(2)}+${RHI.toFixed(2)}}{2}`)} = ${rb('rd1',usd(CXB))}</li>
-      <li>ME is <b>half the width</b>: ${T(raw`\frac{${RHI.toFixed(2)}-${RLO.toFixed(2)}}{2}`)} = ${rb('rd2',usd((RHI-RLO)/2))}</li>
-      <li>${T('t^*')} = ME ÷ SE = ${T(raw`${((RHI-RLO)/2).toFixed(2)}\div 1.00`)} = ${rb('rd3',f3((RHI-RLO)/2/CSE))}</li>
-      <li>Confidence level = the area between ${T('-t^*')} and ${T('t^*')}: tcdf(−1.711, 1.711, 24) = ${rb('rd4','0.90, so 90%')}</li>
-     </ol>
-     <p class="note">The point estimate ${XB} is always in the middle of its interval. The true ${T(raw`\mu`)} may not be.</p>`,
-   viz:()=>({cap:'Reading a reported interval',tail:'n = 25, s = $5',body:mnlineSVG({xb:st.rev.rd1?CXB:null,lo:RLO,hi:RHI,ends:true,me:!!st.rev.rd2})})},
-  {t:'Practice',
-   body:()=>{ const s=(id,h)=>`<div class="sol">${rb(id,h,'Show solution','wide')}</div>`;
-     return `<div class="pq"><ol type="a">
-      <li>The manager builds a <b>99%</b> confidence interval for the mean wait time: (3.1, 5.9) minutes. Test ${T(raw`H_0:\ \mu=6`)} vs. ${T(raw`H_A:\ \mu\ne6`)} at ${T(raw`\alpha=0.01`)}.${s('dp1','6 is <b>outside</b> the interval, so reject H₀. There is sufficient evidence that the mean wait time is different from 6 minutes.')}</li>
-      <li>A <b>95%</b> interval for the mean number of donas per order is (2.6, 3.4). For ${T(raw`H_0:\ \mu=2.5`)} vs. ${T(raw`H_A:\ \mu\ne2.5`)}, what can you say at α = 0.05, 0.10, and 0.01?${s('dp2','α = 0.05: 2.5 is outside → <b>reject</b>. α = 0.10: the 90% interval is narrower, so 2.5 is still outside → <b>reject</b>. α = 0.01: the 99% interval is wider and might include 2.5 → <b>can’t tell</b> without more information.')}</li>
-      <li>A <b>98%</b> confidence interval is used to test a two-sided hypothesis. What is the significance level?${s('dp3','α = 1 − 0.98 = <b>0.02</b>')}</li>
-      <li>A two-sided t test of ${T(raw`H_0:\ \mu=50`)} gives p = 0.03. Do the 90%, 95%, and 99% intervals contain 50?${s('dp4','0.03 &lt; 0.10 and 0.03 &lt; 0.05: reject, so the <b>90% and 95% intervals do not</b> contain 50. 0.03 &gt; 0.01: fail to reject, so the <b>99% interval does</b>.')}</li>
-      <li>A 95% confidence interval for a mean is (8.40, 11.60). Find ${XB} and the margin of error.${s('dp5',`${XB} = (8.40 + 11.60)/2 = <b>10.00</b>. ME = (11.60 − 8.40)/2 = <b>1.60</b>.`)}</li>
+   viz:()=>netViz('n')},
+  {t:'Practice: reading the interval',
+   body:()=>{ const s=(id,h)=>`<div class="sol">${rb(id,h,'Show solution','wide')}</div>`, I=`(${usd(CLO)}, ${usd(CHI)})`;
+     return `<p>The pop-up’s 95% interval is <b>${I}</b>. Decide whether each statement is right, and fix the ones that aren’t.</p>
+     <div class="pq"><ol type="a">
+      <li>“There is a 95% chance that ${T(raw`\mu`)} is between ${usd(CLO)} and ${usd(CHI)}.”${s('cr1',`<b>Not quite.</b> ${T(raw`\mu`)} is a fixed number: it is either in this interval or it isn’t. The 95% describes the <b>process</b>: about 95% of intervals built this way catch ${T(raw`\mu`)}.`)}</li>
+      <li>“95% of pop-up orders are between ${usd(CLO)} and ${usd(CHI)}.”${s('cr2','<b>Wrong.</b> The interval is about the <b>mean</b> order, not single orders. Look at the dot plot in 5.1: many single orders fall outside this range.')}</li>
+      <li>“We are 95% confident that the mean order total for all pop-up orders is between ${usd(CLO)} and ${usd(CHI)}.”${s('cr3','<b>Correct.</b> It names the parameter (the mean), the population (all pop-up orders), and the confidence level.')}</li>
+      <li>If 200 analysts each took their own sample of 25 orders and built a 95% interval, about how many intervals would <b>miss</b> ${T(raw`\mu`)}?${s('cr4','5% of 200 = <b>10</b> intervals.')}</li>
+      <li>The owner wants a margin of error about half as big. About how many orders should they sample?${s('cr5','About 4 × 25 = <b>100</b> orders, because n sits under a square root.')}</li>
+      <li>If the owner used 90% confidence instead, would the interval be wider or narrower?${s('cr6',`<b>Narrower.</b> t* drops from ${f3(CT)} to ${f3(tstar(.9,CDF))}, so the ME shrinks.`)}</li>
      </ol></div>`; },
-   viz:()=>duViz(true)}
+   viz:capViz}
  ]},
  {tab:'Hypothesis test',t:'Testing a claim about μ',steps:[
   {t:'Is $15.80 unusual?',
-   body:()=>`<p>Barrio Donas’ average order has held at $14 for a long time, so ${T(raw`\mu = 14`)}.</p>
+   body:()=>`<p>Back at the main shop. In sections 2–4 we said Barrio Donas’ average order has held at $14 for a long time, so ${T(raw`\mu = 14`)}. But what if something changes?</p>
      <p>Let’s say the owner launches a <b>combo deal</b>: any dona plus a café de olla for one price. The hope is that customers spend more per order.</p>
      <p>During the first two weeks, the manager pulls a random sample of <b>45 orders</b>:</p>
      <div class="line">${XB} <span class="op">=</span> ${rb('ht_x',usd(HXB))} <span class="op">·</span> ${T('s')} <span class="op">=</span> ${rb('ht_s',usd(HS))}</div>
-     <p>That’s higher than $14, but we know samples vary. Even if nothing had changed, ${XB} wouldn’t land exactly on $14.</p>
+     <p>That’s higher than $14, but we know samples vary. Even if nothing had changed, ${XB} wouldn’t land exactly on $14. (Section 3 asked the same kind of question: how likely is a day this far above $14?)</p>
      <div class="key-idea">Is $15.80 within the range of normal sample-to-sample variation, or is it evidence that the combo <b>increased</b> the mean order total?</div>`,
    viz:()=>htViz('intro')},
   {t:'Two competing claims',
@@ -1403,14 +1400,23 @@ const SECS=[
    enter:()=>{ st.ht.ha='gt'; st.ht.xb=HXB; },
    body:()=>`<p>How surprising is t = ${f2(HT)}?</p>
      <div class="def"><b>P-value:</b> if ${T('H_0')} is true, the probability of getting a sample result <b>at least as extreme</b> as ours, in the direction of ${T('H_A')}. It assumes ${T('H_0')} is true, so it is <b>not</b> the probability that ${T('H_0')} is true.</div>
-     <p>The ${T('H_A')} is right-sided, so we want the area to the right of t = ${f2(HT)} under the t curve with df = 44. In Demo 7 this was a normalcdf; now it’s a <b>tcdf</b>:</p>
+     <p>The ${T('H_A')} is right-sided, so we want the area to the right of t = ${f2(HT)} under the t curve with df = 44. In Demo 7 this was a normalcdf; now it’s a <b>tcdf</b>. It works like normalcdf, but the t curve is always centered at 0, so you give it a t-score and the df instead of μ and σ:</p>
+     <div class="cmd">tcdf(<b>lower</b>, <b>upper</b>, <b>df</b>)</div>
+     <ol class="ksteps">
+      <li>Press ${key2()}, then ${key('vars')} (<b>distr</b>).</li>
+      <li>Choose <b>6:tcdf(</b>.</li>
+      <li>Fill in: lower: <code>${f4(HT)}</code>, upper: <code>999</code>, df: <code>44</code></li>
+      <li>Move down to <b>Paste</b> and press ${key('enter')} twice.</li>
+     </ol>
+     ${older(`Type <code>tcdf(${f4(HT)},999,44)</code> on the home screen.`)}
      <div class="line">p-value <span class="op">=</span> ${T(raw`P(T\ge ${f2(HT)})`)} <span class="op">=</span> ${rb('ht_p',f4(HPV))}</div>
-     <div class="cmd">tcdf(<b>${f4(HT)}</b>, <b>999</b>, <b>44</b>)</div>
      <table class="mini"><thead><tr><th>${T('H_A')}</th><th>p-value is…</th><th>tcdf</th></tr></thead><tbody>
        <tr><td>${T(raw`\mu>\mu_0`)}</td><td>the area to the right</td><td><code>tcdf(t, 999, df)</code></td></tr>
        <tr><td>${T(raw`\mu<\mu_0`)}</td><td>the area to the left</td><td><code>tcdf(−999, t, df)</code></td></tr>
        <tr><td>${T(raw`\mu\ne \mu_0`)}</td><td>both tails</td><td><code>2 × tcdf(|t|, 999, df)</code></td></tr></tbody></table>
-     <div class="key-idea">Small p-value → a result like ours would be rare if ${T('H_0')} were true → evidence against ${T('H_0')}.</div>`,
+     <div class="key-idea">Small p-value → a result like ours would be rare if ${T('H_0')} were true → evidence against ${T('H_0')}.</div>
+     <div class="pq"><p><b>Your turn.</b> Suppose the owner had only asked whether the mean order total <b>changed</b> (${T(raw`H_A:\ \mu\ne14`)}). Same sample. What is the p-value? Switch ${T('H_A')} in the visual to check.</p>
+      <div class="sol">${rb('ht_p2',`Two-sided: 2 × tcdf(${f4(HT)}, 999, 44) ≈ <b>${f4(2*HPV)}</b>. Twice the one-sided p-value, because results this extreme in <b>either</b> direction now count.`,'Show solution','wide')}</div></div>`,
    viz:()=>htViz('p')},
   {t:'The decision',
    enter:()=>{ st.ht.ha='gt'; st.ht.xb=HXB; st.ht.a=0.05; },
@@ -1455,6 +1461,49 @@ const SECS=[
      </ol></div>`; },
    viz:()=>playViz({nomodes:true})}
  ]},
+ {tab:'CI ↔ test',t:'Using a confidence interval to make a decision',steps:[
+  {t:'Does the interval contain $14?',
+   enter:()=>{ st.du.mu0=14; st.du.C=0.95; },
+   body:()=>`<p>Time to connect our two big ideas: the pop-up’s confidence interval (section 6) and hypothesis tests (section 7).</p>
+     <p>The owner’s main shop averages ${T(raw`\$14`)} an order. Is the pop-up’s mean <b>different</b> from $14? That’s a two-sided test:</p>
+     <div class="line">${T(raw`H_0:\ \mu=14`)} <span class="op">·</span> ${T(raw`H_A:\ \mu\ne 14`)}</div>
+     <p>The 95% interval (${usd(CLO)}, ${usd(CHI)}) holds the believable values of ${T(raw`\mu`)}. Is $14 one of them?</p>
+     <p>${rb('du1',`Yes: $14 is inside the interval, so $14 is a believable value for μ. <b>Fail to reject</b> ${T('H_0')} at α = 0.05. There is not sufficient evidence that the pop-up’s mean order total is different from $14.`,'Decide','wide')}</p>
+     <p>Now drag μ₀ in the visual, or click <b>μ₀ = $15</b>. $15 is outside the interval, so we would <b>reject</b> ${T(raw`H_0:\ \mu=15`)}.</p>
+     <p class="note">The readout runs the actual two-sided t test for each μ₀. Watch the p-value cross 0.05 exactly where μ₀ crosses an end of the interval.</p>`,
+   viz:()=>duViz(false)},
+  {t:'Matching C and α',
+   body:()=>`<p>The match works because a C% interval and a two-sided test at ${T(raw`\alpha=1-C`)} use the same cutoff ${T('t^*')}.</p>
+     <table class="mini"><thead><tr><th>confidence level</th><th>matches a two-sided test at</th></tr></thead><tbody>
+      <tr><td>90%</td><td>${T(raw`\alpha = 0.10`)}</td></tr><tr><td>95%</td><td>${T(raw`\alpha = 0.05`)}</td></tr><tr><td>99%</td><td>${T(raw`\alpha = 0.01`)}</td></tr></tbody></table>
+     <div class="key-idea">μ₀ <b>inside</b> the C% interval → fail to reject ${T('H_0')} at ${T(raw`\alpha=1-C`)}.<br>μ₀ <b>outside</b> → reject ${T('H_0')}.</div>
+     <p>Switch between 90%, 95%, and 99% in the visual. A higher confidence level makes a wider interval, so it’s harder to reject: you need stronger evidence when α is smaller.</p>
+     <p class="note">This only works for <b>two-sided</b> tests (${T(raw`\ne`)}). For a one-sided test, use the five steps from section 7.</p>
+     <div class="pq"><p><b>Try it.</b> A two-sided test of ${T(raw`H_0:\ \mu=77`)} gives a p-value of <b>0.06</b>. Which intervals contain 77?</p>
+      <div class="sol">${rb('du2','p = 0.06 is bigger than 0.05 and 0.01, so we fail to reject at those levels: the <b>95% and 99%</b> intervals contain 77. It is smaller than 0.10, so we reject at α = 0.10: the <b>90%</b> interval does <b>not</b> contain 77.','Show solution','wide')}</div></div>`,
+   viz:()=>duViz(true)},
+  {t:'Reading an interval',
+   body:()=>`<p>Sometimes you’re handed an interval and asked to work backwards. Let’s say another analyst used the same pop-up sample (${T(raw`n=25`)}, ${T(raw`s=\$5`)}) and reported (${usd(RLO)}, ${usd(RHI)}), but forgot to say the confidence level.</p>
+     <ol>
+      <li>${XB} is the <b>midpoint</b>: ${T(raw`\frac{${RLO.toFixed(2)}+${RHI.toFixed(2)}}{2}`)} = ${rb('rd1',usd(CXB))}</li>
+      <li>ME is <b>half the width</b>: ${T(raw`\frac{${RHI.toFixed(2)}-${RLO.toFixed(2)}}{2}`)} = ${rb('rd2',usd((RHI-RLO)/2))}</li>
+      <li>${T('t^*')} = ME ÷ SE = ${T(raw`${((RHI-RLO)/2).toFixed(2)}\div 1.00`)} = ${rb('rd3',f3((RHI-RLO)/2/CSE))}</li>
+      <li>Confidence level = the area between ${T('-t^*')} and ${T('t^*')}: tcdf(−1.711, 1.711, 24) = ${rb('rd4','0.90, so 90%')}</li>
+     </ol>
+     <p class="note">The point estimate ${XB} is always in the middle of its interval. The true ${T(raw`\mu`)} may not be.</p>`,
+   viz:()=>({cap:'Reading a reported interval',tail:'n = 25, s = $5',body:mnlineSVG({xb:st.rev.rd1?CXB:null,lo:RLO,hi:RHI,ends:true,me:!!st.rev.rd2})})},
+  {t:'Practice',
+   body:()=>{ const s=(id,h)=>`<div class="sol">${rb(id,h,'Show solution','wide')}</div>`;
+     return `<div class="pq"><ol type="a">
+      <li>The manager builds a <b>99%</b> confidence interval for the mean wait time: (3.1, 5.9) minutes. Test ${T(raw`H_0:\ \mu=6`)} vs. ${T(raw`H_A:\ \mu\ne6`)} at ${T(raw`\alpha=0.01`)}.${s('dp1','6 is <b>outside</b> the interval, so reject H₀. There is sufficient evidence that the mean wait time is different from 6 minutes.')}</li>
+      <li>A <b>95%</b> interval for the mean number of donas per order is (2.6, 3.4). For ${T(raw`H_0:\ \mu=2.5`)} vs. ${T(raw`H_A:\ \mu\ne2.5`)}, what can you say at α = 0.05, 0.10, and 0.01?${s('dp2','α = 0.05: 2.5 is outside → <b>reject</b>. α = 0.10: the 90% interval is narrower, so 2.5 is still outside → <b>reject</b>. α = 0.01: the 99% interval is wider and might include 2.5 → <b>can’t tell</b> without more information.')}</li>
+      <li>A <b>98%</b> confidence interval is used to test a two-sided hypothesis. What is the significance level?${s('dp3','α = 1 − 0.98 = <b>0.02</b>')}</li>
+      <li>A two-sided t test of ${T(raw`H_0:\ \mu=50`)} gives p = 0.03. Do the 90%, 95%, and 99% intervals contain 50?${s('dp4','0.03 &lt; 0.10 and 0.03 &lt; 0.05: reject, so the <b>90% and 95% intervals do not</b> contain 50. 0.03 &gt; 0.01: fail to reject, so the <b>99% interval does</b>.')}</li>
+      <li>Remember the weekend pop-up’s <b>90%</b> interval from 6.3: (${f2(WK.lo)}, ${f2(WK.hi)}). Is there evidence at α = 0.10 that the mean weekend order is different from the main shop’s $14?${s('dp6',`α = 1 − 0.90 = 0.10, so the 90% interval matches. $14 is <b>inside</b> the interval, so fail to reject ${T(raw`H_0:\ \mu=14`)}. There is not sufficient evidence that the mean weekend pop-up order differs from $14.`)}</li>
+      <li>A 95% confidence interval for a mean is (8.40, 11.60). Find ${XB} and the margin of error.${s('dp5',`${XB} = (8.40 + 11.60)/2 = <b>10.00</b>. ME = (11.60 − 8.40)/2 = <b>1.60</b>.`)}</li>
+     </ol></div>`; },
+   viz:()=>duViz(true)}
+ ]},
  {tab:'Practice',t:'Practice assignment',practice:true,steps:[
   {t:'Practice assignment',
    body:()=>practiceHTML(),
@@ -1491,14 +1540,7 @@ function practiceHTML(){
     <li>Write a one-sentence interpretation of your interval.${s('q2d',`We are 90% confident that the mean number of monthly visits for all gym members is between ${f2(P2.xb-P2.me)} and ${f2(P2.xb+P2.me)}.`)}</li>
     <li>If 500 different analysts each took their own random sample of 30 members and built a 90% interval, how many intervals would we predict contain the true mean?${s('q2e','90% of 500 = <b>450</b> intervals.')}</li>
    </ol></div>
-  <div class="pq"><p><b>3.</b> A union agreement says entry-level warehouse workers average <b>$720</b> a week. A union representative takes a random sample of 40 workers and gets a 95% confidence interval for the mean weekly pay of <b>($690, $735)</b>.</p>
-   <ol type="a">
-    <li>What are the point estimate and the margin of error?${s('q3a',`${XB} = (690 + 735)/2 = <b>$${P3.xb.toFixed(2)}</b>. ME = (735 − 690)/2 = <b>$${P3.me.toFixed(2)}</b>.`)}</li>
-    <li>Test ${T(raw`H_0:\ \mu=720`)} vs. ${T(raw`H_A:\ \mu\ne720`)} using the interval. What is α, and what is your decision?${s('q3b','α = 1 − 0.95 = 0.05. $720 is <b>inside</b> the interval, so we fail to reject H₀. There is not sufficient evidence that mean weekly pay differs from $720.')}</li>
-    <li>True or false: the sample standard deviation equals the population standard deviation σ.${s('q3c','<b>False.</b> s comes from the sample and estimates σ. We almost never know σ, which is why we use t.')}</li>
-    <li>A different two-sided test gives p = 0.04. Which of the 90%, 95%, and 99% intervals contain μ₀?${s('q3d','0.04 &lt; 0.10 and &lt; 0.05: reject, so the 90% and 95% intervals do <b>not</b> contain μ₀. 0.04 &gt; 0.01: the <b>99%</b> interval does.')}</li>
-   </ol></div>
-  <div class="pq"><p><b>4.</b> A meal-kit company claims its kits take <b>30 minutes</b> to prepare, on average. A reviewer times 10 randomly chosen kits (in minutes):</p>
+  <div class="pq"><p><b>3.</b> A meal-kit company claims its kits take <b>30 minutes</b> to prepare, on average. A reviewer times 10 randomly chosen kits (in minutes):</p>
    <div class="line" style="font-family:var(--mono)">${P4.d.join('&nbsp;&nbsp;')}</div>
    <p>Is there evidence that the mean prep time is <b>different</b> from 30 minutes? Use ${T(raw`\alpha=0.05`)}.</p>
    <ol type="a">
@@ -1508,6 +1550,13 @@ function practiceHTML(){
     <li>Find the p-value.${s('q4d',`Two-sided: 2 × tcdf(${f4(P4.t)}, 999, 9) ≈ <b>${f4(P4.p)}</b>. Or T-Test with Inpt: Data, List: L1, μ0 = 30, μ: ≠μ0.`)}</li>
     <li>Make a decision and state your conclusion in context.${s('q4e',`${f4(P4.p)} &lt; 0.05, so reject H₀. There is sufficient evidence to conclude that the mean prep time for these meal kits is different from 30 minutes.`)}</li>
     <li>Would a 99% confidence interval for μ contain 30?${s('q4f',`Yes. p = ${f4(P4.p)} &gt; 0.01, so a two-sided test at α = 0.01 would fail to reject, which means 30 is inside the 99% interval.`)}</li>
+   </ol></div>
+  <div class="pq"><p><b>4.</b> A union agreement says entry-level warehouse workers average <b>$720</b> a week. A union representative takes a random sample of 40 workers and gets a 95% confidence interval for the mean weekly pay of <b>($690, $735)</b>.</p>
+   <ol type="a">
+    <li>What are the point estimate and the margin of error?${s('q3a',`${XB} = (690 + 735)/2 = <b>$${P3.xb.toFixed(2)}</b>. ME = (735 − 690)/2 = <b>$${P3.me.toFixed(2)}</b>.`)}</li>
+    <li>Test ${T(raw`H_0:\ \mu=720`)} vs. ${T(raw`H_A:\ \mu\ne720`)} using the interval. What is α, and what is your decision?${s('q3b','α = 1 − 0.95 = 0.05. $720 is <b>inside</b> the interval, so we fail to reject H₀. There is not sufficient evidence that mean weekly pay differs from $720.')}</li>
+    <li>True or false: the sample standard deviation equals the population standard deviation σ.${s('q3c','<b>False.</b> s comes from the sample and estimates σ. We almost never know σ, which is why we use t.')}</li>
+    <li>A different two-sided test gives p = 0.04. Which of the 90%, 95%, and 99% intervals contain μ₀?${s('q3d','0.04 &lt; 0.10 and &lt; 0.05: reject, so the 90% and 95% intervals do <b>not</b> contain μ₀. 0.04 &gt; 0.01: the <b>99%</b> interval does.')}</li>
    </ol></div>`;
 }
 function summaryHTML(){
@@ -1520,8 +1569,8 @@ function summaryHTML(){
    ${c('σ unknown → t',`${D(raw`SE=\frac{s}{\sqrt n}\qquad t=\frac{\bar x-\mu}{s/\sqrt n}`)}<p class="note">df = n − 1. Symmetric around 0, heavier tails than the normal, closer to normal as df grows.<br>tcdf(lower, upper, df) · invT(area to the left, df)</p>`)}
    ${c('t confidence interval',`${D(raw`\bar x\pm t^*\frac{s}{\sqrt{n}}`)}<p class="note">t* = invT(1 − (1 − C)/2, n − 1)<br>Calculator: STAT → TESTS → 8:TInterval<br>n &lt; 15: data close to normal · 15–40: unimodal, roughly symmetric · n &gt; 40: fine if skewed</p>`)}
    ${c('Interpretation and width',`<p>“We are C% confident that the mean [variable] for all [population] is between ___ and ___.”</p><p class="note">C% of intervals built this way contain μ. Higher C → wider. Bigger n → narrower.</p>`)}
-   ${c('CI ↔ two-sided test',`<p>μ₀ inside the C% interval → fail to reject at α = 1 − C. Outside → reject.</p><p class="note">x̄ = midpoint of the interval. ME = half its width. Two-sided tests only.</p>`)}
    ${c('Hypothesis test for μ',`<p>1. ${T(raw`H_0:\ \mu=\mu_0`)} vs. ${T(raw`H_A:\ \mu>\mu_0,\ \mu<\mu_0,\ \text{or}\ \mu\ne\mu_0`)}</p>${D(raw`t=\frac{\bar x-\mu_0}{s/\sqrt n},\quad df=n-1`)}<p>2. Test statistic (above).</p><p>3. p-value: tcdf, right tail, left tail, or 2 × the tail beyond |t|.</p><p>4. p-value ≤ α → reject ${T('H_0')}; otherwise fail to reject.</p><p>5. Conclude in context, about the mean.</p><p class="note">Calculator: STAT → TESTS → 2:T-Test</p>`)}
+   ${c('CI ↔ two-sided test',`<p>μ₀ inside the C% interval → fail to reject at α = 1 − C. Outside → reject.</p><p class="note">x̄ = midpoint of the interval. ME = half its width. Two-sided tests only.</p>`)}
    ${c('Proportions (Demo 7) vs. means (Demo 9)',`<table class="mini"><thead><tr><th></th><th>proportion</th><th>mean</th></tr></thead><tbody>
      <tr><td>statistic</td><td>${T(raw`\hat p`)}</td><td>${XB}</td></tr>
      <tr><td>spread</td><td>${T(raw`\sqrt{p(1-p)/n}`)}</td><td>${T(raw`\sigma/\sqrt n`)}</td></tr>
