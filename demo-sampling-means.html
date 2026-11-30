@@ -1,0 +1,1716 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ben_sacks | Means: Sampling Distributions, t-Intervals &amp; t-Tests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..900;1,8..60,400..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+:root{
+  /* site palette (matches assets/css/styles.css): charcoal + gold, Source Serif 4 + Space Mono */
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'Space Mono',ui-monospace,Menlo,Consolas,monospace;
+  --bg:#1e1e1e; --panel:#232323; --ink:#e9e9e9; --muted:#a0a0a0; --line:#3d3d3d; --soft:#2c2c2c;
+  --blue:#4a8cff; --red:#ff5a4f;
+  --oat:#d79a58; --milk:#7f96b3; --cup:#4a4a4a;
+  --acc:#e3b505; --accSoft:rgba(227,181,5,.38); --accHot:rgba(227,181,5,.22); --accInk:#f2cc3a; --onAcc:#1e1e1e;
+  --ok:#3ddc84; --bad:#ff6b6b;
+  --shadow:none;
+  color-scheme:dark;
+}
+[data-theme=light]{
+  --bg:#f3f1ea; --panel:#ffffff; --ink:#1e1e1e; --muted:#5f5f5f; --line:#d6d3c8; --soft:#eceae1;
+  --blue:#1565e0; --red:#d93025;
+  --oat:#b8732f; --milk:#8ea6c4; --cup:#d9d5ca;
+  --acc:#d9a800; --accSoft:rgba(217,168,0,.38); --accHot:rgba(217,168,0,.26); --accInk:#6b5200; --onAcc:#1e1e1e;
+  --ok:#0b7f44; --bad:#c62828;
+  --shadow:0 1px 2px rgba(20,25,40,.05),0 6px 18px rgba(20,25,40,.06);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--serif);font-variant-numeric:lining-nums;background:var(--bg);color:var(--ink);
+  font-size:clamp(15px,.8vw + 5px,21px);line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);height:100vh;height:100dvh}
+
+/* top bar */
+header.top{display:flex;align-items:center;gap:.6em;padding:.45em .9em;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:-.01em;white-space:nowrap;font-size:1.02em;display:flex;align-items:center;gap:.4em}
+.brand svg{width:1.3em;height:1.3em}
+nav.tabs{display:flex;gap:.2em;overflow-x:auto;flex:1 1 300px;min-width:0;scrollbar-width:thin;padding:.1em 0}
+.tab{border:0;background:transparent;padding:.35em .65em;cursor:pointer;white-space:nowrap;font-weight:600;color:var(--muted);font-size:.8em;font-family:var(--mono)}
+.tab b{font-weight:800;margin-right:.3em;opacity:.55}
+.tab:hover{background:var(--soft);color:var(--ink)}
+.tab.on{background:var(--acc);color:var(--onAcc)}
+.tab.on b{opacity:.7}
+.tools{display:flex;align-items:center;gap:.4em;font-size:.82em}
+.kbd{font-size:.72em;color:var(--muted);white-space:nowrap;font-family:var(--mono)}
+
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--panel);padding:.36em .75em;cursor:pointer;font-weight:600;line-height:1.2;font-family:var(--mono);font-size:.82em}
+.btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.btn.primary{background:transparent;border-color:var(--acc);color:var(--acc)}
+.btn.primary:hover:not(:disabled){background:var(--accHot)}
+.btn.on,.btn.on:hover{background:var(--acc);border-color:var(--acc);color:var(--onAcc)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible,.tab:focus-visible,.rb:focus-visible,.dot:focus-visible,.key:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);background:var(--panel)}
+.seg .btn{border:0;border-right:1px solid var(--line)}
+.seg .btn:last-child{border-right:0}
+
+/* main layout: visual on the left, the lesson on the right (like the Probability Bag) */
+main{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);min-height:0}
+main.wide{grid-template-columns:minmax(0,1fr)}
+main.wide #stage{display:none}
+#stage{min-height:0;overflow:auto;padding:.8em .9em;border-right:1px solid var(--line);display:flex;flex-direction:column}
+#panel{min-height:0;display:flex;flex-direction:column}
+.pbody{flex:1;overflow:auto;padding:.9em 1.3em 1.2em}
+.pbody p{margin:.5em 0}
+main.wide .pbody{max-width:1100px;margin:0 auto;width:100%}
+.shead{display:flex;align-items:baseline;gap:.6em;margin:.1em 0 .5em}
+.shead h2{margin:0;font-size:1.45em;letter-spacing:-.015em;line-height:1.15}
+.shead .num{font:700 .72em var(--mono);color:var(--accInk);white-space:nowrap}
+.pnav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.6em;align-items:center;padding:.5em 1em;border-top:1px solid var(--line);background:var(--panel)}
+.pnav .btn{font-size:.85em;padding:.5em 1em}
+.dots{display:flex;gap:.35em;flex-wrap:wrap;justify-content:center}
+.dot{width:.62em;height:.62em;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
+.dot.past{background:var(--muted)}
+.dot.cur{background:var(--acc);transform:scale(1.35)}
+
+/* viz card */
+.viz{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.vcap{padding:.45em .9em;border-bottom:1px solid var(--line);font:700 .74em var(--mono);letter-spacing:.03em;color:var(--accInk);display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap}
+.vcap span:last-child{color:var(--muted)}
+.vbody{padding:.8em .9em;min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:.6em;justify-content:center}
+.ctl{display:flex;flex-wrap:wrap;gap:.4em .5em;align-items:center;padding:.55em .9em;border-top:1px solid var(--line)}
+.lab{font:700 .7em var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.sp{flex:1}
+.sl{display:flex;align-items:center;gap:.5em;flex:1 1 14em;min-width:0}
+.sl input{flex:1;min-width:6em;accent-color:var(--acc)}
+.sl b{font:700 .8em var(--mono);min-width:5.5em;color:var(--accInk)}
+.readout{font:700 .8em var(--mono);color:var(--ink);display:flex;flex-wrap:wrap;gap:.25em 1.2em;justify-content:center}
+.readout b{color:var(--accInk)}
+.readout .ok{color:var(--ok)} .readout .bad{color:var(--bad)}
+.big{font:700 1.15em var(--mono);text-align:center}
+.big b{color:var(--accInk)}
+.cmd{font:700 .86em var(--mono);background:var(--soft);padding:.35em .7em;text-align:center;overflow-x:auto;white-space:nowrap}
+.cmd b{color:var(--accInk)}
+
+/* lesson text bits */
+.eq{margin:.45em 0;padding:.3em .7em;background:var(--soft);overflow-x:auto;overflow-y:hidden}
+.eq .katex-display{margin:.15em 0}
+.katex{font-size:1.06em}
+.note{color:var(--muted);font-size:.9em;margin:.4em 0}
+.note b{color:var(--ink)}
+.key-idea{border-left:4px solid var(--acc);background:var(--accHot);padding:.45em .8em;margin:.6em 0;font-weight:600}
+.def{border:1px solid var(--line);background:var(--panel);padding:.45em .8em;margin:.55em 0;box-shadow:var(--shadow)}
+.def b:first-child,.def b.hi{color:var(--accInk)}
+.hpin{width:5em;font:700 1em var(--mono);padding:.15em .4em;background:var(--soft);border:2px solid var(--line);color:var(--ink)}
+.hpin:focus{outline:none;border-color:var(--acc)}
+.aside{border:1px dashed var(--line);padding:.4em .75em;margin:.6em 0;font-size:.88em;color:var(--muted)}
+.aside b{color:var(--ink)}
+.aside .tag83{font:700 .75em var(--mono);color:var(--accInk);display:block;margin-bottom:.15em;text-transform:uppercase;letter-spacing:.05em}
+.hlw{border-bottom:2px dotted var(--acc);cursor:help;transition:background .15s}
+.hlw.hot{background:var(--accHot)}
+.oat{color:var(--oat);font-weight:800}
+.mlk{color:var(--milk);font-weight:800}
+.line{display:flex;align-items:center;flex-wrap:wrap;gap:.4em;margin:.45em 0;font-size:1.08em}
+.line .op{color:var(--muted);font-weight:600}
+.frac{display:inline-flex;flex-direction:column;align-items:center;gap:.15em;vertical-align:middle}
+.fbar{height:2px;background:var(--ink);align-self:stretch;min-width:2.2em}
+.k{display:inline-block;font:700 .78em var(--mono);border:1px solid var(--line);background:var(--soft);padding:0 .4em;white-space:nowrap}
+table.mini{border-collapse:collapse;margin:.4em 0;font-size:.92em}
+table.mini th,table.mini td{padding:.25em .7em;border-bottom:1px solid var(--line);text-align:left}
+table.mini th{font:700 .72em var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+table.mini td.c{text-align:center}
+table.mini code{font:700 .85em var(--mono)}
+
+/* reveal boxes (click a ? to see the value) */
+.rb{border:2px dashed var(--line);background:var(--soft);padding:.05em .5em;min-width:2.2em;min-height:1.7em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.3em;font-weight:700;line-height:1.2;vertical-align:middle;color:var(--muted);transition:background .2s,border-color .2s}
+.rb:hover{border-color:var(--acc)}
+.rb.on{border-style:solid;border-color:var(--acc);background:var(--accHot);color:var(--ink)}
+span.rb{cursor:text;user-select:text}
+.rb.wide{display:flex;width:100%;justify-content:flex-start;text-align:left;padding:.4em .7em;font-weight:500}
+.rb.wide:not(.on){font-weight:700;font-size:.85em}
+.rb.wide.on{background:transparent;border-color:var(--line);display:block}
+.rb .katex{font-size:1em}
+
+/* sort game */
+.sorter{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:.55em}
+.sitem{border:1px solid var(--line);background:var(--bg);padding:.5em .7em;display:flex;flex-direction:column;gap:.45em}
+.sitem .q{font-weight:600;font-size:1.05em}
+.sitem .row{display:flex;gap:.35em;flex-wrap:wrap;align-items:center}
+.sitem.right{border-color:var(--ok)}
+.sitem.wrong{border-color:var(--bad)}
+.verdict{font:700 .75em var(--mono)}
+.verdict.ok{color:var(--ok)} .verdict.bad{color:var(--bad)}
+
+/* svg charts */
+.chart{display:block;width:100%;height:auto;max-height:calc(100dvh - 230px)}
+.chart .ax{stroke:var(--ink);stroke-width:1.4}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .tk{font:700 12px var(--mono);fill:var(--muted);text-anchor:middle}
+.chart .tz{font:700 11px var(--mono);fill:var(--accInk);text-anchor:middle}
+.chart .at{font:700 12px var(--mono);fill:var(--muted);text-anchor:middle}
+.chart .mk{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:5 4}
+.chart .ml{font:700 12px var(--mono);fill:var(--ink);text-anchor:middle}
+.chart .ml.acc{fill:var(--accInk)}
+.chart .bar{fill:var(--milk);opacity:.85}
+.chart .bar.hot{fill:var(--acc);opacity:1}
+.chart .bar.new{fill:var(--oat);opacity:1}
+.chart .curve{fill:none;stroke:var(--ink);stroke-width:2.4}
+.chart .area{fill:var(--accSoft);stroke:none}
+.chart .band{fill:color-mix(in srgb,var(--blue) 20%,transparent);stroke:none}
+.chart .band.top{fill:color-mix(in srgb,var(--blue) 30%,transparent);stroke:var(--blue);stroke-width:2}
+.chart .bigl{font:800 17px var(--mono);fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--panel);stroke-width:5px}
+.chart .handle{fill:var(--acc);stroke:var(--panel);stroke-width:3;cursor:ew-resize}
+.tsel:focus-visible{outline:2px solid #111;outline-offset:1px}
+.chart [data-drag]{cursor:ew-resize}
+svg[data-drag]{touch-action:none}
+svg[data-drag]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chart .ci{stroke:var(--acc);stroke-width:5;stroke-linecap:round}
+.chart .cap{stroke:var(--acc);stroke-width:2.5}
+.chart .pd{fill:var(--blue)}
+.chart .hit{stroke:var(--muted);stroke-width:2}
+.chart .miss{stroke:var(--bad);stroke-width:2.6}
+.chart .pd.miss{fill:var(--bad)}
+.chart .tp{fill:var(--acc);stroke:var(--accInk);stroke-width:1.5}
+.chart .fish{fill:var(--accInk)}
+.chart .pq{fill:none;stroke:var(--ink);stroke-width:2.4}
+.chart [data-k].hot{filter:drop-shadow(0 0 4px var(--acc))}
+.chart .sdbr{stroke:var(--muted);stroke-width:2.5;fill:none}
+.chart .sdbr.hot{stroke:var(--acc);filter:none}
+.chart .sdlab{fill:var(--muted)}
+.chart .sdlab.hot{fill:var(--accInk);filter:none}
+.chart .mk.hot{stroke:var(--acc);stroke-width:3.4;filter:none}
+.btnrow{display:flex;gap:.4em;flex-wrap:wrap;margin:.3em 0 .8em}
+.btnrow.r{justify-content:flex-end}
+.shrinkin{animation:shrinkin .7s ease both}
+@keyframes shrinkin{from{max-width:470px}to{max-width:300px}}
+.fadein{animation:fadein .7s ease .25s both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* cups */
+.cal .cup{fill:var(--cup)}
+.cal .cup.o{fill:var(--oat)}
+.cal .cup.m{fill:var(--milk)}
+.cal .dayf{fill:none;stroke:transparent;stroke-width:2.5}
+.cal .day{cursor:pointer}
+.cal .day:hover .dayf,.cal .day.sel .dayf{stroke:var(--muted)}
+.cal .day.hot .dayf{stroke:var(--acc)}
+.cal .dl{font:700 12px var(--mono);fill:var(--muted);text-anchor:middle}
+.cal .dk{font:700 11px var(--mono);fill:var(--muted)}
+.dayv .cup{fill:var(--cup);stroke:none}
+.dayv .cup.o{fill:var(--oat)}
+.dayv .cup.m{fill:var(--milk)}
+.dayv .lid{fill:var(--muted);opacity:.55}
+.dayv .cupf{fill:none;stroke:transparent;stroke-width:3}
+.dayv .cupf.hot{stroke:var(--acc)}
+.dayv.pour .c{animation:pour .25s ease both}
+@keyframes pour{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.legend{display:flex;gap:1em;justify-content:center;font:700 .74em var(--mono);color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:.8em;height:.8em;margin-right:.4em;vertical-align:-.05em}
+.chips{display:flex;flex-wrap:wrap;gap:.3em;justify-content:center}
+.chip{font:700 .72em var(--mono);padding:.1em .5em;border:1px solid var(--line);color:var(--muted)}
+.chip.last{border-color:var(--acc);color:var(--accInk);background:var(--accHot)}
+.flexw{display:flex;flex-wrap:wrap;gap:.8em;align-items:center;justify-content:center}
+.flexw>*{min-width:0}
+
+/* TI-84 Plus CE */
+.calcgrid{display:grid;grid-template-columns:minmax(0,17.5em) minmax(0,1fr);gap:1em;align-items:start}
+.ti{background:#1b1b1b;border:1px solid #444;border-radius:1.2em 1.2em 2.2em 2.2em;padding:.9em .8em 1.1em;container-type:inline-size;width:100%;max-width:17.5em}
+.ti-scr{background:#fbfbf8;color:#111;aspect-ratio:4/3;border:.35em solid #0b0b0b;border-radius:.3em;overflow:hidden;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;display:flex;flex-direction:column}
+.ti-hdr{display:flex;justify-content:space-between;align-items:center;font-size:3.6cqw;font-weight:700;color:#555;padding:.35em .5em .2em;border-bottom:1px solid #ddd;letter-spacing:.02em}
+.ti-hdr i{display:inline-block;width:1.1em;height:1.6em;border:1.5px solid #3a9b38;background:linear-gradient(#fff 30%,#4cb04a 30%);border-radius:1px}
+.ti-body{flex:1;padding:.2em .5em;font-size:4.6cqw;line-height:1.3;overflow:hidden}
+.tl{white-space:pre-wrap;word-break:break-all;min-height:1.3em}
+.tl.r{text-align:right}
+.tl.c{text-align:center}
+.inv{background:#111;color:#fff;padding:0 .12em}
+.ti-scr .cur{display:inline-block;width:.55em;height:1em;background:#111;vertical-align:-.12em;animation:blink 1s steps(1) infinite}
+.ti-scr .cur.up{background:#111;color:#fff;font-size:.8em;width:auto;padding:0 .1em;line-height:1.2}
+.ti-scr .cur.up::before{content:'⇧'}
+.ti-scr .cur.al{background:#111;color:#fff;font-size:.8em;width:auto;padding:0 .1em;line-height:1.2}
+.ti-scr .cur.al::before{content:'A'}
+.ti-scr .opt{padding:0 .12em}
+.ti-scr .opt.pt{outline:1.5px solid #111;animation:blink 1s steps(1) infinite}
+.ti-scr .typed{animation:typed .5s ease}
+@keyframes typed{from{background:#ffe680}to{background:transparent}}
+@keyframes blink{50%{opacity:.25}}
+.ti-scr input{border:0;border-bottom:1px dashed #999;background:transparent;color:#111;font:inherit;width:9.5em;padding:0;outline:none}
+.ti-scr input:focus{border-bottom:1.5px solid #111;background:#fff6c9}
+.ti-scr .tsel{cursor:pointer}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:.15em .45em;margin-top:.8em;font-size:3.6cqw}
+.kc{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.kl{display:flex;justify-content:space-between;font-weight:700;font-size:.92em;line-height:1.15;min-height:1.2em;white-space:nowrap;font-family:Arial,Helvetica,sans-serif}
+.kl .s2{color:#7cb8f2}
+.kl .sa{color:#a6d33e}
+.key{border:1px solid #555;background:#2e2e2e;color:#f3f3f3;border-radius:.5em;height:2.2em;cursor:pointer;font:700 1.1em Arial,Helvetica,sans-serif;padding:0;white-space:nowrap;overflow:hidden;transition:transform .1s}
+.key.fn{height:1.7em;border-radius:1em;font-size:1em}
+.key.num{background:#f0f0ee;color:#111;border-color:#bbb;font-size:1.4em;height:1.75em}
+.key.op{background:#dcdcd8;color:#111;border-color:#aaa}
+.key.second{background:#8ec2f5;color:#111;border-color:#8ec2f5}
+.key.alpha{background:#9ccc3c;color:#111;border-color:#9ccc3c}
+.key:active{transform:scale(.95)}
+.key.glow{box-shadow:0 0 0 .22em var(--acc),0 0 1.1em .2em var(--acc);animation:glow 1.1s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 .22em var(--acc),0 0 .3em 0 var(--acc)}}
+.key.nope{animation:nope .3s}
+@keyframes nope{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.dpad{grid-column:4/6;grid-row:2/4;position:relative;align-self:center;justify-self:center;width:6.6em;height:6.6em;margin-top:.6em}
+.dpad .dp{position:absolute;width:2.3em;height:2.3em;border-radius:50%;background:#e6e6e3;border:1px solid #aaa;color:#111;padding:0;font-size:1em;cursor:pointer}
+.dpad .dp.u{left:2.15em;top:0}.dpad .dp.d{left:2.15em;bottom:0}.dpad .dp.l{left:0;top:2.15em}.dpad .dp.r{right:0;top:2.15em}
+.say{border:1px solid var(--line);background:var(--bg);padding:.6em .8em;min-height:6.5em}
+.say .sn{font:700 .7em var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25em}
+.say .btn{margin-top:.5em}
+.calcside{display:flex;flex-direction:column;gap:.6em;min-width:0}
+.calcside .row{display:flex;gap:.4em;flex-wrap:wrap}
+.helpers{display:flex;gap:.3em;flex-wrap:wrap;margin-top:.5em;justify-content:center}
+.helpers .btn{font-size:.72em;padding:.25em .55em}
+.ksteps{margin:.4em 0;padding-left:1.5em}.ksteps li{margin:.45em 0}.ksteps .line{display:block;margin:.3em 0;font-family:var(--mono);font-size:.9em}
+.pmodes{display:flex;gap:.3em;flex-wrap:wrap;justify-content:center;margin-bottom:.4em}
+
+/* practice + summary */
+.pq{border:1px solid var(--line);background:var(--panel);padding:.6em 1em .8em;margin:.9em 0;box-shadow:var(--shadow)}
+.pq>p:first-child{margin-top:.2em}
+.pq ol{margin:.3em 0;padding-left:1.5em}
+.pq li{margin:.55em 0}
+.pq li::marker{font-weight:800;color:var(--accInk)}
+.sol{margin-top:.35em}
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(19em,1fr));gap:.7em}
+.sheet .def{margin:0}
+.sheet .cmd{white-space:normal}
+.sheet h3{margin:.1em 0 .35em;font-size:1em;color:var(--accInk);font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;font-size:.78em}
+
+/* receipts (one day of orders) */
+.rc .t{fill:var(--cup)}
+.rc .t.s,.cal .cup.s,.lg.s{fill:color-mix(in srgb,var(--milk) 38%,var(--panel));background:color-mix(in srgb,var(--milk) 38%,var(--panel))}
+.rc .t.m,.cal .cup.m,.lg.m{fill:color-mix(in srgb,var(--milk) 85%,var(--panel));background:color-mix(in srgb,var(--milk) 85%,var(--panel))}
+.rc .t.l,.cal .cup.l,.lg.l{fill:var(--oat);background:var(--oat)}
+.rc .amt{font:700 12.5px var(--mono);fill:var(--ink);text-anchor:middle}
+.rc .amt.l{fill:#1e1e1e}
+.rc .cupf{fill:none;stroke:transparent;stroke-width:3}
+.rc .cupf.hot{stroke:var(--acc)}
+.rc.pour .c{animation:pour .25s ease both}
+.cal .dl.on{fill:var(--accInk)}
+.chart .curve.alt{stroke:var(--blue);stroke-dasharray:7 5;stroke-width:2.2}
+@media (max-width:1150px){ .calcgrid{grid-template-columns:minmax(0,1fr)} .ti{margin:0 auto} }
+@media (max-width:900px){
+  .app{height:auto;min-height:100vh}
+  main{grid-template-columns:minmax(0,1fr)}
+  #stage{border-right:0;border-bottom:1px solid var(--line);overflow:visible;padding:.6em}
+  #panel{min-height:auto}
+  .pbody{overflow:visible;padding:.8em 1em 1em}
+  .pnav{position:sticky;bottom:0;z-index:5}
+  .kbd{display:none}
+  .chart{max-height:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="teaching.html" style="color:inherit;text-decoration:none" title="Back to teaching"><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="13" fill="var(--oat)"/><path d="M-12.4 -3 A13 13 0 0 1 12.4 -3 Q8 1 4 -1 Q0 3 -4 -1 Q-8 1 -12.4 -3 Z" fill="var(--milk)"/><circle r="4.6" fill="var(--panel)"/><rect x="-7" y="-9" width="3" height="1.4" rx=".7" fill="var(--acc)" transform="rotate(-20 -5.5 -8.3)"/><rect x="5" y="-8" width="3" height="1.4" rx=".7" fill="var(--acc)" transform="rotate(25 6.5 -7.3)"/></svg>Means &amp; Inference</a>
+    <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+    <div class="tools">
+      <button class="btn" id="themeBtn" aria-label="Toggle light or dark mode">&#9790;</button>
+      <span class="kbd">&larr; &rarr; steps</span>
+    </div>
+  </header>
+  <main id="main">
+    <section id="stage" aria-label="Visual"></section>
+    <section id="panel">
+      <div class="pbody" id="pbody"></div>
+      <div class="pnav" id="pnav"></div>
+    </section>
+  </main>
+</div>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const raw=String.raw;
+function tex(s,d){ try{ return window.katex?katex.renderToString(s,{displayMode:!!d,throwOnError:false,trust:true}):s; }catch(e){ return s; } }
+const T=s=>tex(s), D=s=>`<div class="eq">${tex(s,true)}</div>`;
+const PH=T('\\hat p');
+const f2=x=>x.toFixed(2), f3=x=>x.toFixed(3), f4=x=>x.toFixed(4);
+const pct=x=>(Math.round(x*1000)/10)+'%';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ---------- normal distribution ---------- */
+function Phi(z){
+  if(z<-38) return 0; if(z>38) return 1;
+  if(Math.abs(z)<5){ let s=z,v=z; for(let i=1;i<500;i++){ v*=z*z/(2*i+1); s+=v; if(Math.abs(v)<1e-17*Math.abs(s)) break; } return .5+s*Math.exp(-z*z/2)/Math.sqrt(2*Math.PI); }
+  const a=Math.abs(z); let f=0; for(let k=80;k>=1;k--) f=k/(a+f);
+  const q=Math.exp(-a*a/2)/Math.sqrt(2*Math.PI)/(a+f); return z>0?1-q:q;
+}
+function invPhi(p){
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+        b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+        c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+        d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
+  const pl=0.02425; let q,r,x;
+  if(p<=0) return -Infinity; if(p>=1) return Infinity;
+  if(p<pl){ q=Math.sqrt(-2*Math.log(p)); x=(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  else if(p>1-pl){ q=Math.sqrt(-2*Math.log(1-p)); x=-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+  else { q=p-0.5; r=q*q; x=(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1); }
+  for(let i=0;i<2;i++){ const e=Phi(x)-p, u=e*Math.sqrt(2*Math.PI)*Math.exp(x*x/2); x=x-u/(1+x*u/2); }
+  return x;
+}
+const ncdf=(lo,hi,mu,sd)=>Phi((hi-mu)/sd)-Phi((lo-mu)/sd);
+const inorm=(area,mu,sd)=>mu+sd*invPhi(area);
+const zstar=C=>invPhi(1-(1-C)/2);
+const sdOf=(p,n)=>Math.sqrt(p*(1-p)/n);
+
+/* TI-84 style number: 10 significant digits, no leading zero */
+function tiNum(x){
+  if(!isFinite(x)) return 'ERR:DOMAIN'; if(Math.abs(x)<1e-12) return '0';
+  const a=Math.abs(x); let s;
+  if(a>=1e10||a<1e-3){ s=x.toExponential(9).replace(/\.?0+e/,'e').replace('e+','E').replace('e','E'); }
+  else { const id=a<1?0:Math.floor(Math.log10(a))+1; s=x.toFixed(10-id); if(s.includes('.')) s=s.replace(/0+$/,'').replace(/\.$/,''); }   // 10 digits on screen, counting zeros after the point
+  return s.replace(/^(-?)0\./,'$1.');
+}
+/* tiny calculator-expression parser: numbers, + - * / ^, parentheses, √( or sqrt(, E notation */
+function evalExpr(src){
+  const s=String(src).replace(/\s+/g,'').replace(/√/g,'sqrt').replace(/×/g,'*').replace(/÷/g,'/').replace(/[−⁻]/g,'-').replace(/ᴇ/g,'E');
+  if(!s) throw new Error('empty'); let i=0;
+  const num=()=>{ const m=/^(\d+\.?\d*|\.\d+)(E-?\d+)?/i.exec(s.slice(i)); if(!m) throw new Error('syntax'); i+=m[0].length; return parseFloat(m[0].replace(/E/i,'e')); };
+  const prim=()=>{ if(s.startsWith('sqrt(',i)){ i+=5; const v=expr(); if(s[i]===')') i++; return Math.sqrt(v); }
+    if(s[i]==='('){ i++; const v=expr(); if(s[i]===')') i++; return v; } return num(); };
+  const pw=()=>{ const b=prim(); if(s[i]==='^'){ i++; return Math.pow(b,un()); } return b; };
+  const un=()=>{ if(s[i]==='-'){ i++; return -un(); } return pw(); };
+  const term=()=>{ let v=un(); for(;;){ const c=s[i];
+      if(c==='*'||c==='/'){ i++; const r=un(); v=c==='*'?v*r:v/r; }
+      else if(c&&/[\d(.s]/.test(c)) v*=un(); else return v; } };
+  const expr=()=>{ let v=term(); while(s[i]==='+'||s[i]==='-'){ const c=s[i++]; const r=term(); v=c==='+'?v+r:v-r; } return v; };
+  const v=expr(); if(i!==s.length) throw new Error('syntax'); return v;
+}
+
+/* ---------- random ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function binom(n,p,r=Math.random){ let k=0; for(let i=0;i<n;i++) if(r()<p) k++; return k; }
+const randn=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+
+const gauss=(r=Math.random)=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+function rgamma(k,r=Math.random){ const d=k-1/3,c=1/Math.sqrt(9*d);   // Marsaglia–Tsang, k >= 1
+  for(;;){ let x,v; do{ x=gauss(r); v=1+c*x; }while(v<=0); v=v*v*v; const u=r();
+    if(u<1-0.0331*x*x*x*x||Math.log(u)<0.5*x*x+d*(1-v+Math.log(v))) return d*v; } }
+const meanOf=a=>{ let s=0; for(const v of a) s+=v; return s/a.length; };
+const sdA=a=>{ const m=meanOf(a); let s=0; for(const v of a) s+=(v-m)*(v-m); return Math.sqrt(s/(a.length-1)); };
+const usd=x=>'$'+x.toFixed(2);
+const XB=T('\\bar x');
+
+/* ---------- Student's t distribution ---------- */
+function lgam(x){
+  const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(x<0.5) return Math.log(Math.PI/Math.abs(Math.sin(Math.PI*x)))-lgam(1-x);
+  x-=1; let a=c[0]; const t=x+7.5; for(let i=1;i<9;i++) a+=c[i]/(x+i);
+  return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);
+}
+function betacf(a,b,x){
+  const FP=1e-300, qab=a+b, qap=a+1, qam=a-1; let c=1, d=1-qab*x/qap; if(Math.abs(d)<FP) d=FP; d=1/d; let h=d;
+  for(let m=1;m<=400;m++){ const m2=2*m; let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d; if(Math.abs(d)<FP) d=FP; c=1+aa/c; if(Math.abs(c)<FP) c=FP; d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d; if(Math.abs(d)<FP) d=FP; c=1+aa/c; if(Math.abs(c)<FP) c=FP; d=1/d; const del=d*c; h*=del; if(Math.abs(del-1)<1e-16) break; }
+  return h;
+}
+function ibeta(a,b,x){ if(x<=0) return 0; if(x>=1) return 1;
+  const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+  return x<(a+1)/(a+b+2)?bt*betacf(a,b,x)/a:1-bt*betacf(b,a,1-x)/b; }
+function Tcdf(t,df){ if(t===Infinity) return 1; if(t===-Infinity) return 0; if(df>=1e7) return Phi(t);
+  const tail=0.5*ibeta(df/2,0.5,df/(df+t*t)); return t>0?1-tail:tail; }
+const tpdf=(t,df)=>Math.exp(lgam((df+1)/2)-lgam(df/2)-0.5*Math.log(df*Math.PI)-(df+1)/2*Math.log(1+t*t/df));
+const tcdf=(lo,hi,df)=>Tcdf(hi,df)-Tcdf(lo,df);
+function invT(p,df){ if(p<=0) return -Infinity; if(p>=1) return Infinity; if(p<0.5) return -invT(1-p,df); if(p===0.5) return 0;
+  let lo=0, hi=2; while(Tcdf(hi,df)<p&&hi<1e8) hi*=2;
+  for(let i=0;i<200&&hi-lo>1e-13*Math.max(1,hi);i++){ const m=(lo+hi)/2; if(Tcdf(m,df)<p) lo=m; else hi=m; }
+  let x=(lo+hi)/2; for(let i=0;i<3;i++){ const d=tpdf(x,df); if(d>0) x-=(Tcdf(x,df)-p)/d; }
+  return x; }
+const tstar=(C,df)=>invT(1-(1-C)/2,df);
+
+/* ---------- Barrio Donas: last month = 20 weekdays x 64 orders ---------- */
+const MU=14, SG=8, NO=64, SDX=SG/Math.sqrt(NO);        // SDX = $1 exactly
+const GK=Math.pow((MU-3)/SG,2), GTH=SG*SG/(MU-3);       // order total = $3 + gamma: mean $14, SD $8, right-skewed
+const order=(r=Math.random)=>3+GTH*rgamma(GK,r);
+const DAYN=['Mon','Tue','Wed','Thu','Fri'];
+const FEAT=6;                                           // week 2, Tuesday
+const MONTH=(()=>{ const r=mulberry(4471), all=[]; for(let i=0;i<20*NO;i++) all.push(order(r));
+  const m=meanOf(all), s=Math.sqrt(all.reduce((a,v)=>a+(v-m)*(v-m),0)/all.length);
+  const v=all.map(x=>Math.round(Math.max(3.25,MU+(x-m)*SG/s)*100)/100);
+  const cents=Math.round(MU*v.length*100-v.reduce((a,b)=>a+Math.round(b*100),0)), big=v.indexOf(Math.max(...v)); v[big]=(Math.round(v[big]*100)+cents)/100;
+  return Array.from({length:20},(_,d)=>{ const o=v.slice(d*NO,(d+1)*NO); return {o,xb:meanOf(o),s:sdA(o),tot:o.reduce((a,b)=>a+b,0),label:`Week ${Math.floor(d/5)+1} ${DAYN[d%5]}`}; }); })();
+const POP=MONTH.flatMap(d=>d.o);
+const POPSD=Math.sqrt(POP.reduce((a,v)=>a+(v-MU)*(v-MU),0)/POP.length);
+const dayLab=d=>MONTH[d].label;
+const bk=v=>v<15?'s':v<30?'m':'l';
+
+/* ---------- simulated days (sampling distributions of continuous values) ---------- */
+function mkSim(n,x0,x1,bw){ const nb=Math.round((x1-x0)/bw); return {n,x0,x1,bw,nb,c:new Uint32Array(nb),tot:0,s:0,ss:0,last:null,beyond:0}; }
+function simPush(S,v){ const b=Math.floor((v-S.x0)/S.bw); if(b>=0&&b<S.nb) S.c[b]++; S.tot++; S.s+=v; S.ss+=v*v; S.last=v; }
+function simAdd(S,m){ for(let j=0;j<m;j++){ let s=0; for(let i=0;i<S.n;i++) s+=order(); simPush(S,s/S.n); } }
+const simMean=S=>S.s/S.tot, simSD=S=>Math.sqrt(Math.max(0,S.ss/S.tot-Math.pow(S.s/S.tot,2)));
+
+/* ---------- the pop-up stand (t distribution + confidence intervals) ---------- */
+const CXB=12.40, CS=5.00, CN=25, CDF=CN-1, CSE=CS/Math.sqrt(CN), CT=tstar(.95,CDF), CME=CT*CSE, CLO=CXB-CME, CHI=CXB+CME;
+const SECRET=12.75, CSIG=5;                            // only the demo knows this: pop-up orders ~ N(12.75, 5)
+const CSAMP=(()=>{ for(let seed=811;;seed++){ const r=mulberry(seed), z=Array.from({length:CN},()=>gauss(r)), m=meanOf(z), s=sdA(z);
+    const v=z.map(x=>Math.round((CXB+CS*(x-m)/s)*100)/100);
+    const cents=Math.round(CXB*CN*100-v.reduce((a,b)=>a+Math.round(b*100),0)); v[0]=(Math.round(v[0]*100)+cents)/100;
+    if(Math.min(...v)>=4.5&&Math.max(...v)<=22&&Math.abs(sdA(v)-CS)<0.004) return v.sort((a,b)=>a-b); } })();
+
+/* ---------- state ---------- */
+const st={sec:0,step:0,theme:'dark',rev:{},hl:null,
+  pick:FEAT,sort:{},
+  today:null,hist:[],pour:false,nclt:1,
+  cut:{mode:'gt',a:15.5,lo:13.5},
+  inv:{tail:'RIGHT',area:0.10},
+  tsn:5,df:4,C:0.95,tdf:24,zoom:false,
+  wig:1,flip:null,
+  cap:{runs:[]},
+  net:{z:null,C:0.95,n:25},
+  du:{mu0:14,C:0.95},
+  play:{mode:'normalcdf',f:{lower:'',upper:'',mu:'',sigma:'',area:'',df:'',xbar:'',sx:'',n:'',cl:'',mu0:''},tail:'LEFT',alt:'GT',out:null},
+  ht:{xb:15.8,a:0.05,ha:'gt',sw:[false,false,false,false]},
+  hp:{q:0,sel:[null,null,null,null,null],val:['','','','',''],res:[null,null,null,null,null]},
+  showAll:false};
+let sim64=mkSim(64,10,18,0.1), simN=null, tsS=null;
+function simAtN(){ if(!simN||simN.n!==st.nclt){ simN=mkSim(st.nclt,0,48,0.5); simN.vals=[]; for(let j=0;j<2000;j++){ let s=0; for(let i=0;i<simN.n;i++) s+=order(); simN.vals.push(s/simN.n); simPush(simN,s/simN.n); } } return simN; }
+function rebin(S,x0,x1,bw){ const R=mkSim(S.n,x0,x1,bw); S.vals.forEach(v=>simPush(R,v)); return R; }
+function tsAdd(m){ const n=tsS.n; for(let j=0;j<m;j++){ const a=[]; for(let i=0;i<n;i++) a.push(SECRET+CSIG*randn()); const xb=meanOf(a), sd=sdA(a), t=(xb-SECRET)/(sd/Math.sqrt(n)); simPush(tsS,t); if(Math.abs(t)>1.96) tsS.beyond++; } }
+function tsSim(){ if(!tsS||tsS.n!==st.tsn){ tsS=mkSim(st.tsn,-5,5,0.25); tsAdd(400); } return tsS; }
+function netZ(){ if(!st.net.z) st.net.z=Array.from({length:100},()=>Float64Array.from({length:400},randn)); return st.net.z; }
+
+/* ---------- small html helpers ---------- */
+const REG={};
+function rb(id,ans,q='?',cls=''){ REG[id]={ans,q}; const on=!!st.rev[id];
+  return on?`<span class="rb on ${cls}" data-rid="${id}" role="group" aria-label="Revealed answer">${ans}</span>`
+           :`<button class="rb ${cls}" data-rid="${id}" aria-label="Reveal answer: ${esc(String(q).replace(/<[^>]*>/g,'')).replace(/"/g,'&quot;')}">${q}</button>`; }
+const fr=(a,b)=>`<span class="frac">${a}<span class="fbar"></span>${b}</span>`;
+const hl=(k,h)=>`<span class="hlw" data-hl="${k}">${h}</span>`;
+const key=t=>`<span class="k">${t}</span>`;
+const key2=()=>`<span class="k" style="background:#8ec2f5;border-color:#8ec2f5;color:#111">2nd</span>`;
+const seg=(act,opts,cur)=>`<span class="seg">${opts.map(o=>`<button class="btn${String(o[0])===String(cur)?' on':''}" data-act="${act}" data-v="${o[0]}">${o[1]}</button>`).join('')}</span>`;
+const slider=(id,min,max,stp,val,lab,out)=>`<label class="sl"><span class="lab">${lab}</span><input type="range" data-in="${id}" min="${min}" max="${max}" step="${stp}" value="${val}" aria-label="${lab}"><b data-out="${id}">${out}</b></label>`;
+const older=h=>`<div class="aside"><span class="tag83">TI-83 / TI-84 Plus (not CE)</span>${h}</div>`;
+
+/* ================================================================
+   VISUALS
+   ================================================================ */
+/* ----- the month as a calendar: each day is 64 order tiles ----- */
+function calendarSVG(o={}){
+  const cs=6.4, gap=1.1, dw=8*cs, dh=8*cs, gx=30, gy=o.xb?36:22, L=52, Tp=24;
+  const W=L+5*dw+4*gx+12, H=Tp+4*dh+3*gy+(o.xb?24:8);
+  let s=`<svg class="chart cal" viewBox="0 0 ${W} ${H}" role="img" aria-label="Last month: 20 weekdays of 64 orders each">`;
+  DAYN.forEach((n,c)=>{ s+=`<text class="dl" x="${L+c*(dw+gx)+dw/2}" y="${Tp-10}">${n}</text>`; });
+  for(let w=0;w<4;w++) s+=`<text class="dk" x="4" y="${Tp+w*(dh+gy)+dh/2+4}">Wk ${w+1}</text>`;
+  MONTH.forEach((day,d)=>{ const c=d%5, w=Math.floor(d/5), x0=L+c*(dw+gx), y0=Tp+w*(dh+gy), sel=o.sel===d;
+    s+=`<g class="day${sel?' sel':''}" data-k="pop day${d}" data-act="${o.click?'pick':''}" data-v="${d}"><rect class="dayf" x="${x0-3}" y="${y0-3}" width="${dw+6}" height="${dh+6}"/>`;
+    day.o.forEach((v,i)=>{ s+=`<rect class="cup ${bk(v)}" x="${(x0+(i%8)*cs).toFixed(1)}" y="${(y0+Math.floor(i/8)*cs).toFixed(1)}" width="${cs-gap}" height="${cs-gap}"/>`; });
+    if(o.xb) s+=`<text class="dl${sel?' on':''}" x="${x0+dw/2}" y="${y0+dh+16}">${usd(day.xb)}</text>`;
+    s+=`<rect x="${x0-3}" y="${y0-3}" width="${dw+6}" height="${dh+6}" fill="transparent"/></g>`; });
+  return s+'</svg>';
+}
+/* ----- one day: 64 receipts ----- */
+function receiptsSVG(ords,o={}){
+  const cw=78, chh=38, W=8*cw+8, H=8*chh+8;
+  let s=`<svg class="chart rc${o.pour?' pour':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="64 order totals" style="max-width:${o.max||560}px;margin:0 auto">`;
+  if(o.k) s+=`<rect class="cupf" data-k="${o.k}" x="1" y="1" width="${W-2}" height="${H-2}"/>`;
+  for(let i=0;i<NO;i++){ const x=4+(i%8)*cw, y=4+Math.floor(i/8)*chh, v=ords?ords[i]:null, b=v==null?'':bk(v);
+    s+=`<g class="c" style="animation-delay:${o.pour?i*8:0}ms"><rect class="t ${b}" x="${x+2}" y="${y+2}" width="${cw-6}" height="${chh-6}" rx="3"/>${v!=null?`<text class="amt ${b}" x="${x+cw/2-1}" y="${y+chh/2+4}">${usd(v)}</text>`:''}</g>`; }
+  return s+'</svg>';
+}
+const rcLegend=()=>`<div class="legend"><span><i class="lg s"></i>under $15</span><span><i class="lg m"></i>$15 to $30</span><span><i class="lg l"></i>$30+ (dozen boxes, office orders)</span></div>`;
+
+/* ----- histogram of last month's 1,280 order totals ----- */
+function popHistSVG(o={}){
+  const W=640,H=o.h||300,L=16,R=16,Tp=30,B=44,pw=W-L-R,ph=H-Tp-B,base=Tp+ph,x0=0,x1=64,bw=2,X=x=>L+(x-x0)/(x1-x0)*pw;
+  const nb=Math.round((x1-x0)/bw), c=new Array(nb).fill(0); POP.forEach(v=>{ c[Math.min(nb-1,Math.max(0,Math.floor((v-x0)/bw)))]++; });
+  const N=POP.length, pdf=x=>Math.exp(-.5*Math.pow((x-MU)/SG,2))/(SG*Math.sqrt(2*Math.PI));
+  const u=ph*.92/Math.max(...c,o.normal?N*bw*pdf(MU):0);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Histogram of last month's order totals: right-skewed">`;
+  for(let x=0;x<=x1;x+=10) s+=`<line class="gl" x1="${X(x)}" x2="${X(x)}" y1="${Tp}" y2="${base}"/><text class="tk" x="${X(x)}" y="${base+17}">$${x}</text>`;
+  c.forEach((n,b)=>{ if(!n) return; const xc=x0+(b+.5)*bw, hot=o.hot&&o.hot(xc); s+=`<rect class="bar${hot?' hot':''}" data-k="pop" x="${X(x0+b*bw)+.6}" y="${base-n*u}" width="${bw/(x1-x0)*pw-1.2}" height="${n*u}"/>`; });
+  if(o.normal){ let d=''; for(let i=0;i<=160;i++){ const x=-10+74*i/160; if(x<x0) continue; d+=(d?'L':'M')+X(x).toFixed(1)+','+(base-N*bw*pdf(x)*u).toFixed(1); } s+=`<path class="curve alt" d="${d}"/>`; }
+  s+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${base}" y2="${base}"/>`;
+  (o.marks||[]).forEach(m=>{ s+=`<line class="mk" ${m.k?`data-k="${m.k}"`:''} x1="${X(m.x)}" x2="${X(m.x)}" y1="${Tp-4}" y2="${base}"/><text class="ml${m.acc?' acc':''}" x="${X(m.x)}" y="${Tp-10}">${m.label}</text>`; });
+  return s+`<text class="at" x="${W/2}" y="${H-5}">${o.axis||'order total (each bar is a $2 range)'}</text></svg>`;
+}
+
+/* ----- histogram of simulated values (x̄'s or t's) ----- */
+function xhistSVG(S,o={}){
+  const W=640,H=o.h||330,L=16,R=16,Tp=30,B=44,pw=W-L-R,ph=H-Tp-B,base=Tp+ph;
+  const x0=o.x0!=null?o.x0:S.x0, x1=o.x1!=null?o.x1:S.x1, X=x=>L+(x-x0)/(x1-x0)*pw, bw=S.bw, barPx=bw/(x1-x0)*pw;
+  const pdfOf=cv=>x=>cv.df?tpdf((x-cv.mu)/cv.sd,cv.df)/cv.sd:Math.exp(-.5*Math.pow((x-cv.mu)/cv.sd,2))/(cv.sd*Math.sqrt(2*Math.PI));
+  const curves=(o.curves||[]).map(cv=>({...cv,pdf:pdfOf(cv)}));
+  const peak=S.tot?Math.max(0,...curves.map(cv=>S.tot*bw*cv.pdf(cv.mu))):0;
+  const u=Math.min(barPx*.95,ph*(o.sdbr?.76:.92)/Math.max(1,...S.c,peak));
+  const fmt=o.fmt||(x=>'$'+(Math.abs(x-Math.round(x))<1e-9?Math.round(x):x.toFixed(1)));
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'Histogram of simulated daily averages'}">`;
+  const tk=o.tk||1;
+  for(let x=Math.ceil(x0/tk-1e-9)*tk;x<=x1+1e-9;x+=tk) s+=`<line class="gl" x1="${X(x)}" x2="${X(x)}" y1="${Tp}" y2="${base}"/><text class="tk" x="${X(x)}" y="${base+17}">${fmt(x)}</text>`;
+  const lastB=S.last!=null?Math.floor((S.last-S.x0)/bw):null;
+  for(let b=0;b<S.nb;b++){ const cnt=S.c[b]; if(!cnt) continue; const xl=S.x0+b*bw, xc=xl+bw/2; if(xc<x0||xc>x1) continue;
+    const x=X(xl), w=Math.max(1,barPx-1.2), hot=o.hot&&o.hot(xc), isNew=o.markLast&&b===lastB;
+    if(u>=5){ for(let j=0;j<cnt;j++){ const nw=isNew&&j===cnt-1; s+=`<rect class="bar${hot?' hot':''}${nw?' new':''}" x="${x+.6}" y="${base-(j+1)*u+.6}" width="${w}" height="${u-1.2}"/>`; } }
+    else s+=`<rect class="bar${hot?' hot':''}${isNew?' new':''}" x="${x+.6}" y="${base-cnt*u}" width="${w}" height="${cnt*u}"/>`; }
+  if(S.tot) curves.forEach(cv=>{ let d=''; for(let i=0;i<=200;i++){ const x=x0+(x1-x0)*i/200; d+=(i?'L':'M')+X(x).toFixed(1)+','+(base-S.tot*bw*cv.pdf(x)*u).toFixed(1); } s+=`<path class="curve${cv.cls?' '+cv.cls:''}" data-k="curve" d="${d}"/>`; });
+  s+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${base}" y2="${base}"/>`;
+  if(o.sdbr&&S.tot>1){ const m=o.sdbr.mu, sdv=o.sdbr.sd, yb=Tp+8;
+    [1,2].forEach(k=>{ const y=yb+(k-1)*16; s+=`<path class="sdbr" data-k="sd" d="M${X(m-k*sdv)} ${y+5} V${y} H${X(m+k*sdv)} V${y+5}"/><text class="ml sdlab" data-k="sd" x="${X(m+k*sdv)+6}" y="${y+4}" style="text-anchor:start">±${k}σ</text>`; }); }
+  (o.marks||[]).forEach(m=>{ s+=`<line class="mk" ${m.k?`data-k="${m.k}"`:''} x1="${X(m.x)}" x2="${X(m.x)}" y1="${Tp-4}" y2="${base}"/><text class="ml${m.acc?' acc':''}" x="${X(m.x)}" y="${Tp-10}">${m.label}</text>`; });
+  return s+`<text class="at" x="${W/2}" y="${H-5}">${o.axis||'x̄ = the day’s average order total'}</text></svg>`;
+}
+
+/* ----- normal (or t-shaped) curve with shading, marks, optional z/t row and drag handles ----- */
+const CG={W:640,L:24,R:24};
+function curveSVG(o){
+  const W=CG.W,H=o.h||290,L=CG.L,R=CG.R,Tp=36,B=o.z?64:44, pw=W-L-R, ph=H-Tp-B, base=Tp+ph;
+  const mu=o.mu,sd=o.sd,x0=o.x0,x1=o.x1, X=x=>L+(x-x0)/(x1-x0)*pw;
+  const dens=x=>{ const z=(x-mu)/sd; return o.df?Math.pow(1+z*z/o.df,-(o.df+1)/2):Math.exp(-.5*z*z); }, Y=x=>base-dens(x)*ph*.9;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'Bell curve'}"${o.drag?` data-drag="${o.drag}" data-x0="${x0}" data-x1="${x1}" tabindex="0" aria-description="Use the left and right arrow keys to move the handle"`:''}>`;
+  const tk=o.tk||1, dec=o.dec!=null?o.dec:0, fmt=o.fmt||(x=>x.toFixed(dec));
+  for(let x=Math.ceil(x0/tk-1e-9)*tk;x<=x1+1e-9;x+=tk) s+=`<line class="gl" x1="${X(x)}" x2="${X(x)}" y1="${Tp}" y2="${base}"/><text class="tk" x="${X(x)}" y="${base+17}">${fmt(x)}</text>`;
+  if(o.z) for(let k=-3;k<=3;k++){ const x=mu+k*sd; if(x<x0||x>x1) continue; s+=`<text class="tz" x="${X(x)}" y="${base+36}">${o.zl||'z'}=${k}</text>`; }
+  const drawBands=cls=>(o.bands||[]).forEach(([a,b])=>{ const lo=Math.max(a,x0),hi=Math.min(b,x1); if(hi<=lo) return; let d=`M${X(lo)},${base}`; for(let i=0;i<=80;i++){ const x=lo+(hi-lo)*i/80; d+=`L${X(x)},${Y(x)}`; } s+=`<path class="band${cls}" d="${d}L${X(hi)},${base}Z"/>`; });
+  if(!o.bandTop) drawBands('');
+  (o.shade||[]).forEach(([a,b])=>{ const lo=Math.max(a,x0),hi=Math.min(b,x1); if(hi<=lo) return; let d=`M${X(lo)},${base}`;
+    for(let i=0;i<=90;i++){ const x=lo+(hi-lo)*i/90; d+=`L${X(x).toFixed(1)},${Y(x).toFixed(1)}`; } s+=`<path class="area" d="${d}L${X(hi)},${base}Z"/>`; });
+  if(o.bandTop) drawBands(' top');
+  let d=''; for(let i=0;i<=180;i++){ const x=x0+(x1-x0)*i/180; d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(x).toFixed(1); }
+  s+=`<path class="curve" data-k="curve" d="${d}"/><line class="ax" x1="${L}" x2="${W-R}" y1="${base}" y2="${base}"/>`;
+  (o.labels||[]).forEach(l=>{ const x=Math.min(x1-(x1-x0)*.06,Math.max(x0+(x1-x0)*.06,l.x)); s+=`<text class="bigl" x="${X(x)}" y="${l.y!=null?l.y:base-ph*.32}">${l.t}</text>`; });
+  (o.marks||[]).forEach(m=>{ if(m.x<x0||m.x>x1) return; s+=`<line class="mk" ${m.k?`data-k="${m.k}"`:''} x1="${X(m.x)}" x2="${X(m.x)}" y1="${Tp-4}" y2="${base}"/><text class="ml${m.acc?' acc':''}" x="${X(m.x)}" y="${Tp-11}">${m.label}</text>`;
+    if(m.h) s+=`<circle class="handle" data-h="${m.h}" cx="${X(m.x)}" cy="${base}" r="10"/>`; });
+  return s+`<text class="at" x="${W/2}" y="${H-5}">${o.axis!=null?o.axis:'x̄'}</text></svg>`;
+}
+const money=x=>'$'+x.toFixed(0);
+
+/* ----- t vs. the standard normal ----- */
+function tnSVG(df){
+  const W=640,H=300,L=24,R=24,Tp=30,B=44,pw=W-L-R,ph=H-Tp-B,base=Tp+ph,x0=-4.5,x1=4.5,X=x=>L+(x-x0)/(x1-x0)*pw,Y=v=>base-v/0.42*ph*.95;
+  const npdf=x=>Math.exp(-x*x/2)/Math.sqrt(2*Math.PI), tp=x=>tpdf(x,df);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="t distribution with ${df} degrees of freedom compared with the standard normal">`;
+  for(let x=-4;x<=4;x++) s+=`<line class="gl" x1="${X(x)}" x2="${X(x)}" y1="${Tp}" y2="${base}"/><text class="tk" x="${X(x)}" y="${base+17}">${x}</text>`;
+  [[x0,-1.96],[1.96,x1]].forEach(([a,b])=>{ let d=`M${X(a)},${base}`; for(let i=0;i<=60;i++){ const x=a+(b-a)*i/60; d+=`L${X(x).toFixed(1)},${Y(tp(x)).toFixed(1)}`; } s+=`<path class="area" d="${d}L${X(b)},${base}Z"/>`; });
+  const path=f=>{ let d=''; for(let i=0;i<=200;i++){ const x=x0+(x1-x0)*i/200; d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(f(x)).toFixed(1); } return d; };
+  s+=`<path class="curve alt" d="${path(npdf)}"/><path class="curve" d="${path(tp)}"/><line class="ax" x1="${L}" x2="${W-R}" y1="${base}" y2="${base}"/>`;
+  [-1.96,1.96].forEach(x=>{ s+=`<line class="mk" x1="${X(x)}" x2="${X(x)}" y1="${Tp-4}" y2="${base}"/><text class="ml" x="${X(x)}" y="${Tp-10}">${x<0?'−':''}1.96</text>`; });
+  return s+`<text class="at" x="${W/2}" y="${H-5}">t (or z)</text></svg>`;
+}
+const tnLegend=df=>`<div class="legend"><span><i style="background:var(--ink)"></i>t, ${df} degree${df===1?'':'s'} of freedom</span><span><i style="background:var(--blue)"></i>standard normal (dashed)</span></div>`;
+
+/* ----- dot plot of a sample ----- */
+function dotplotSVG(vals,o={}){
+  const W=640,H=o.h||210,L=24,R=24,base=H-46,x0=o.x0!=null?o.x0:2,x1=o.x1!=null?o.x1:24,X=x=>L+(x-x0)/(x1-x0)*(W-L-R),r=7.5,bw=1;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dot plot of ${vals.length} pop-up orders">`;
+  for(let x=x0;x<=x1;x+=2) s+=`<line class="gl" x1="${X(x)}" x2="${X(x)}" y1="18" y2="${base}"/><text class="tk" x="${X(x)}" y="${base+17}">$${x}</text>`;
+  const stack={}; vals.forEach(v=>{ const b=Math.floor(v/bw); stack[b]=(stack[b]||0)+1; s+=`<circle class="pd" data-k="samp" cx="${X(b*bw+bw/2)}" cy="${base-r-(stack[b]-1)*(2*r+1.5)}" r="${r}"/>`; });
+  s+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${base}" y2="${base}"/>`;
+  if(o.sbar){ const y=24; s+=`<path class="sdbr" data-k="s" d="M${X(CXB-CS)} ${y+6} V${y} H${X(CXB+CS)} V${y+6}"/><text class="ml sdlab" data-k="s" x="${X(CXB+CS)+6}" y="${y+5}" style="text-anchor:start">±1 s</text>`; }
+  if(o.xb) s+=`<line class="mk" data-k="xbar" x1="${X(CXB)}" x2="${X(CXB)}" y1="34" y2="${base}" style="stroke:var(--accInk)"/><text class="ml acc" x="${X(CXB)}" y="${o.sbar?48:30}">x̄ = ${usd(CXB)}</text>`;
+  return s+`<text class="at" x="${W/2}" y="${H-5}">${o.axis||'order total at the pop-up stand (each dot is one order)'}</text></svg>`;
+}
+
+/* ----- number line for one interval ----- */
+function mnlineSVG(o){
+  const W=640,H=o.h||190,L=24,R=24,base=H-46,x0=o.x0!=null?o.x0:8,x1=o.x1!=null?o.x1:18,X=x=>L+(x-x0)/(x1-x0)*(W-L-R),y=base-62;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'Number line'}"${o.drag?` data-drag="${o.drag}" data-x0="${x0}" data-x1="${x1}" tabindex="0" aria-description="Use the left and right arrow keys to move μ₀"`:''}>`;
+  for(let x=x0;x<=x1+1e-9;x+=1) s+=`<line class="gl" x1="${X(x)}" x2="${X(x)}" y1="18" y2="${base}"/><text class="tk" x="${X(x)}" y="${base+17}">$${x}</text>`;
+  s+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${base}" y2="${base}"/>`;
+  if(o.unknown) s+=`<text class="ml" x="${W-R}" y="20" style="text-anchor:end;fill:var(--muted)">true μ = ? (we can’t see it)</text>`;
+  if(o.se){ [-2,-1,1,2].forEach(k=>{ const x=o.xb+k*o.se; s+=`<line class="mk" data-k="se" x1="${X(x)}" x2="${X(x)}" y1="${y-20}" y2="${y+20}" style="stroke:var(--accInk)"/><text class="tz" x="${X(x)}" y="${y+36}">${k>0?'+':'−'}${Math.abs(k)} SE</text>`; }); }
+  if(o.lo!=null){ s+=`<line class="ci" data-k="ci" x1="${X(o.lo)}" x2="${X(o.hi)}" y1="${y}" y2="${y}"/><line class="cap" x1="${X(o.lo)}" x2="${X(o.lo)}" y1="${y-14}" y2="${y+14}"/><line class="cap" x1="${X(o.hi)}" x2="${X(o.hi)}" y1="${y-14}" y2="${y+14}"/>`;
+    if(o.ends) s+=`<text class="ml acc" x="${X(o.lo)}" y="${y+34}">${usd(o.lo)}</text><text class="ml acc" x="${X(o.hi)}" y="${y+34}">${usd(o.hi)}</text>`;
+    if(o.me) s+=`<text class="ml" x="${(X(o.xb)+X(o.hi))/2}" y="${y-14}">ME</text><text class="ml" x="${(X(o.xb)+X(o.lo))/2}" y="${y-14}">ME</text>`; }
+  if(o.xb!=null) s+=`<circle class="pd" data-k="xbar" cx="${X(o.xb)}" cy="${y}" r="8"/><text class="ml" x="${X(o.xb)}" y="${y-(o.me?30:16)}" style="fill:var(--blue)">x̄ = ${usd(o.xb)}</text>`;
+  if(o.mu0!=null){ const inside=o.mu0>=o.lo&&o.mu0<=o.hi;
+    s+=`<line class="mk" x1="${X(o.mu0)}" x2="${X(o.mu0)}" y1="22" y2="${base}" style="stroke:${inside?'var(--ok)':'var(--bad)'};stroke-width:2.4"/><text class="ml" x="${X(o.mu0)}" y="16" style="fill:${inside?'var(--ok)':'var(--bad)'}">μ₀ = ${usd(o.mu0)}</text><circle class="handle" cx="${X(o.mu0)}" cy="${base}" r="10"/>`; }
+  return s+`<text class="at" x="${W/2}" y="${H-5}">${o.axis||'mean order total μ for all pop-up orders'}</text></svg>`;
+}
+const truept=(x,y)=>`<circle class="tp" cx="${x}" cy="${y}" r="7"/>`;
+const fish=(x,y)=>`<g transform="translate(${x} ${y})"><path class="fish" d="M-11 0 C-6 -7 5 -7 9 0 C5 7 -6 7 -11 0 Z M9 0 L16 -6 L16 6 Z"/><circle cx="-5" cy="-1.5" r="1.4" fill="var(--panel)"/></g>`;
+
+/* ----- the "flip": x̄ within ME of μ  <=>  μ within ME of x̄ ----- */
+const FSD=CSIG/Math.sqrt(CN), FME=1.96*FSD;              // pretend σ is known: σ/√n = $1
+function flipSVG(c){
+  const W=640,H=270,L=24,R=24,base=226,x0=9,x1=17,X=x=>L+(x-x0)/(x1-x0)*(W-L-R);
+  const cls=c.hit?'hit':'miss', yA=96, yB=176, v=c.hit?'YES':'NO';
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="The same distance works in both directions">`;
+  for(let x=x0;x<=x1;x++) s+=`<line class="gl" x1="${X(x)}" x2="${X(x)}" y1="30" y2="${base}"/><text class="tk" x="${X(x)}" y="${base+17}">$${x}</text>`;
+  const band=(y,ctr)=>`<line class="${cls}" style="stroke-width:6;stroke-linecap:round" x1="${X(ctr-FME)}" x2="${X(ctr+FME)}" y1="${y}" y2="${y}"/><line class="cap" x1="${X(ctr-FME)}" x2="${X(ctr-FME)}" y1="${y-11}" y2="${y+11}"/><line class="cap" x1="${X(ctr+FME)}" x2="${X(ctr+FME)}" y1="${y-11}" y2="${y+11}"/>`;
+  const mDot=y=>`${truept(X(SECRET),y+24)}<text class="ml acc" x="${X(SECRET)+14}" y="${y+28}" style="text-anchor:start">μ</text>`;
+  const xDot=y=>`<circle class="pd" cx="${X(c.xb)}" cy="${y}" r="7"/><text class="ml" x="${X(c.xb)}" y="${y-14}" style="fill:var(--blue)">x̄</text>`;
+  s+=`<text class="ml" x="${L}" y="${yA-34}" style="text-anchor:start">1. Go 1.96σ out from the true μ. Does that reach x̄?  ${v}</text>`+band(yA,SECRET)+mDot(yA)+xDot(yA);
+  s+=`<text class="ml" x="${L}" y="${yB-34}" style="text-anchor:start">2. Go 1.96σ out from x̄. Does that reach the true μ?  ${v}</text>`+band(yB,c.xb)+mDot(yB)+xDot(yB);
+  return s+`<line class="ax" x1="${L}" x2="${W-R}" y1="${base}" y2="${base}"/><text class="at" x="${W/2}" y="${H-5}">the gold dot is the true μ (pretend we know it: ${usd(SECRET)})</text></svg>`;
+}
+
+/* ----- many intervals ----- */
+function mkInt(xb,s,n,C){ const se=s/Math.sqrt(n), me=tstar(C,n-1)*se; return {xb,se,me,lo:xb-me,hi:xb+me,hit:xb-me<=SECRET&&SECRET<=xb+me}; }
+function sampleInt(n,C){ const a=[]; for(let i=0;i<n;i++) a.push(SECRET+CSIG*randn()); return mkInt(meanOf(a),sdA(a),n,C); }
+function forestSVG(runs,o={}){
+  const W=640,rows=runs.length,rh=o.rh||4.4,top=34,H=top+Math.max(rows,o.minRows||0)*rh+44,L=24,R=24,base=H-40,x0=o.x0||7,x1=o.x1||19,X=x=>L+(Math.min(x1,Math.max(x0,x))-x0)/(x1-x0)*(W-L-R);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Many samples, each with its own interval">`;
+  for(let x=x0;x<=x1;x++) s+=`<line class="gl" x1="${X(x)}" x2="${X(x)}" y1="${top}" y2="${base}"/><text class="tk" x="${X(x)}" y="${base+17}">$${x}</text>`;
+  s+=`<line class="mk" x1="${X(SECRET)}" x2="${X(SECRET)}" y1="${top-6}" y2="${base}"/>${o.fish?fish(X(SECRET),top-16):truept(X(SECRET),top-16)}<text class="ml acc" x="${X(SECRET)+20}" y="${top-12}" style="text-anchor:start">true μ = ${usd(SECRET)}</text>`;
+  runs.forEach((c,i)=>{ const y=top+rh*(i+.5);
+    s+=`<line class="${c.hit?'hit':'miss'}" style="stroke-width:${Math.max(1.4,rh*(c.hit?.55:.8))}" x1="${X(c.lo)}" x2="${X(c.hi)}" y1="${y}" y2="${y}"/><circle class="pd${c.hit?'':' miss'}" cx="${X(c.xb)}" cy="${y}" r="${Math.max(1.6,rh*.42)}"/>`; });
+  s+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${base}" y2="${base}"/><text class="at" x="${W/2}" y="${H-5}">${o.axis||'each row is one sample’s interval (newest on top)'}</text></svg>`;
+  return s+`<div class="legend"><span><i style="background:var(--muted)"></i>caught the true μ</span><span><i style="background:var(--bad)"></i>missed it</span></div>`;
+}
+function capCurveSVG(runs){
+  const W=640,H=170,L=24,R=24,Tp=14,base=118,x0=7,x1=19,X=x=>L+(x-x0)/(x1-x0)*(W-L-R), sd=FSD, z=1.96;
+  const Y=x=>base-Math.exp(-.5*Math.pow((x-SECRET)/sd,2))*(base-Tp)*.9;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sampling distribution of x-bar with the middle 95% shaded">`;
+  let d=`M${X(SECRET-z*sd)},${base}`; for(let i=0;i<=80;i++){ const x=SECRET-z*sd+2*z*sd*i/80; d+=`L${X(x)},${Y(x)}`; } s+=`<path class="band" d="${d}L${X(SECRET+z*sd)},${base}Z"/>`;
+  let c=''; for(let i=0;i<=160;i++){ const x=x0+(x1-x0)*i/160; c+=(i?'L':'M')+X(x).toFixed(1)+','+Y(x).toFixed(1); }
+  s+=`<path class="curve" d="${c}"/><line class="ax" x1="${L}" x2="${W-R}" y1="${base}" y2="${base}"/><text class="ml" x="${X(SECRET)}" y="${base-28}" style="fill:var(--blue)">middle 95%</text>`;
+  runs.slice(0,400).forEach((r,i)=>{ const jy=base+10+((i*37)%23); s+=`<circle class="pd${r.hit?'':' miss'}" cx="${X(r.xb)}" cy="${jy}" r="${i===0?4.5:2.6}" style="opacity:${i===0?1:.75}"/>`; });
+  return s+'</svg>';
+}
+
+/* ================================================================
+   TI-84 PLUS CE (fill-in screens)
+   ================================================================ */
+const HDR='NORMAL FLOAT AUTO REAL RADIAN MP';
+const screen=body=>`<div class="ti-scr"><div class="ti-hdr"><span>${HDR}</span><i></i></div><div class="ti-body">${body}</div></div>`;
+const SIGT='8/√(64)';
+const PMODES=[['normalcdf','normalcdf'],['invNorm','invNorm'],['tcdf','tcdf'],['invT','invT'],['tint','TInterval'],['ttest','T-Test']];
+const ALTS=[['NE','≠μ0'],['LT','<μ0'],['GT','>μ0']], ALTSYM={NE:'≠',LT:'<',GT:'>'};
+const CALCMODES={tint:1,ttest:1};
+function resetPlay(mode){ const P=st.play; P.mode=mode; P.out=null; P.tail='LEFT'; P.alt='GT'; Object.keys(P.f).forEach(k=>P.f[k]='');
+  if(mode==='normalcdf'||mode==='invNorm'){ P.f.mu='0'; P.f.sigma='1'; }       // like the real calculator's defaults
+  if(mode==='tint') P.f.cl='0.95'; }
+const tChart=(df,shade,marks,labels)=>curveSVG({mu:0,sd:1,df,x0:-4.5,x1:4.5,tk:1,dec:0,shade,marks,labels,h:230,axis:'t'});
+function playViz(opt){
+  opt=opt||{};
+  const P=st.play, f=P.f, inp=(k,l)=>`<div class="tl">${l}<input data-pf="${k}" value="${esc(f[k])}" spellcheck="false" autocomplete="off" inputmode="text" aria-label="${l}"></div>`;
+  const inpt=`<div class="tl">Inpt: Data <span class="inv">Stats</span></div>`, btn=t=>`<div class="tl"><span class="inv tsel" role="button" tabindex="0" data-act="prun">${t}</span></div>`;
+  const ttl=t=>`<div class="tl c"><span class="inv">&nbsp;${t}&nbsp;</span></div>`;
+  let body='';
+  if(P.mode==='normalcdf') body=ttl('normalcdf')+inp('lower','lower:')+inp('upper','upper:')+inp('mu','μ:')+inp('sigma','σ:')+btn('Paste');
+  else if(P.mode==='invNorm') body=ttl('invNorm')+inp('area','area:')+inp('mu','μ:')+inp('sigma','σ:')+`<div class="tl">Tail: ${['LEFT','CENTER','RIGHT'].map(t=>`<span class="opt tsel${P.tail===t?' inv':''}" role="button" tabindex="0" aria-pressed="${P.tail===t}" data-act="ptail" data-v="${t}">${t}</span>`).join(' ')}</div>`+btn('Paste');
+  else if(P.mode==='tcdf') body=ttl('tcdf')+inp('lower','lower:')+inp('upper','upper:')+inp('df','df:')+btn('Paste');
+  else if(P.mode==='invT') body=ttl('invT')+inp('area','area:')+inp('df','df:')+btn('Paste');
+  else if(P.mode==='tint') body=ttl('TInterval')+inpt+inp('xbar','x̄:')+inp('sx','Sx:')+inp('n','n:')+inp('cl','C-Level:')+btn('Calculate');
+  else body=ttl('T-Test')+inpt+inp('mu0','μ0:')+inp('xbar','x̄:')+inp('sx','Sx:')+inp('n','n:')+`<div class="tl">μ: ${ALTS.map(a=>`<span class="opt tsel${P.alt===a[0]?' inv':''}" role="button" tabindex="0" aria-pressed="${P.alt===a[0]}" data-act="palt" data-v="${a[0]}">${a[1]}</span>`).join(' ')}</div>`+btn('Calculate');
+  const isCalc=!!CALCMODES[P.mode], o=P.out;
+  let res='';
+  if(o&&o.err) res=`<div class="say"><b style="color:var(--bad)">ERR:SYNTAX</b><div class="note">${o.err}</div></div>`;
+  else if(o) res=`<div class="ti-scr" style="aspect-ratio:auto;min-height:5.5em;container-type:inline-size"><div class="ti-body" style="font-size:min(4.6cqw,18px)">${o.lines.map(l=>`<div class="tl${l.r?' r':''}">${esc(l.t)}</div>`).join('')}</div></div>${opt.cut||opt.inv||opt.viz?'':o.chart||''}`;
+  let curve='', ctl;
+  if(opt.cut){ const V=cutViz(false,true); curve=V.body; ctl=V.ctl; }
+  if(opt.inv){ const V=invViz(true,true); curve=V.body; ctl=V.ctl; }
+  if(opt.viz){ curve=opt.viz.body; ctl=opt.viz.ctl; }
+  return {cap:'Your calculator',tail:`type in the values, then ${isCalc?'Calculate':'Paste'}`,ctl,body:`${curve}${opt.nomodes?'':`<div class="pmodes">${seg('pmode',PMODES,P.mode)}</div>`}
+    <div class="calcgrid" style="grid-template-columns:minmax(0,19em) minmax(0,1fr)"><div><div class="ti" style="padding:.7em;border-radius:1em;max-width:19em">${screen(body)}</div>
+    <div class="helpers"><button class="btn" data-ins="√(">√(</button><button class="btn" data-ins="*">×</button><button class="btn" data-ins="/">÷</button><button class="btn" data-ins="999">999</button><button class="btn" data-ins="-999">−999</button><button class="btn primary" data-act="prun">${isCalc?'Calculate':'Paste + enter'}</button>${opt.nomodes?`<button class="btn" data-act="pclear"${o?'':' disabled'}>Clear output</button>`:''}</div></div>
+    <div class="calcside">${res||(opt.nomodes?'':`<div class="say note">Pick a command, fill in the lines (you can type √( or sqrt( for a square root), then press <b>${isCalc?'Calculate':'Paste'}</b>.</div>`)}</div></div>`};
+}
+function runPlay(){
+  const P=st.play, f=P.f, NM={sigma:'σ',mu:'μ',cl:'C-Level',xbar:'x̄',sx:'Sx',mu0:'μ0'};
+  const v=k=>{ try{ return evalExpr(f[k]); }catch(e){ throw new Error(`Check the “${NM[k]||k}” line.`); } };
+  const dfOK=df=>{ if(!(df>0)) throw new Error('df must be positive (df = n − 1).'); };
+  try{
+    if(P.mode==='normalcdf'){ const lo=v('lower'),up=v('upper'),mu=v('mu'),sg=v('sigma'); if(!(sg>0)) throw new Error('σ must be positive.');
+      const val=ncdf(lo,up,mu,sg), x0=mu-4*sg, x1=mu+4*sg;
+      P.out={lines:[{t:`normalcdf(${f.lower},${f.upper},${f.mu},${f.sigma})`},{t:tiNum(val),r:1}],
+        chart:curveSVG({mu,sd:sg,x0,x1,tk:niceTick(x1-x0),dec:tickDec(x1-x0),shade:[[Math.max(lo,x0-1),Math.min(up,x1+1)]],h:240,labels:[{t:f4(val),x:Math.min(Math.max((Math.max(lo,x0)+Math.min(up,x1))/2,x0),x1)}],axis:''})}; }
+    else if(P.mode==='invNorm'){ const a=v('area'),mu=v('mu'),sg=v('sigma'); if(!(a>0&&a<1)) throw new Error('The area has to be between 0 and 1.'); if(!(sg>0)) throw new Error('σ must be positive.');
+      const x0=mu-4*sg,x1=mu+4*sg, tk=niceTick(x1-x0), dc=tickDec(x1-x0); let out,shade,marks;
+      if(P.tail==='CENTER'){ const lo=inorm((1-a)/2,mu,sg),hi=inorm(1-(1-a)/2,mu,sg); out=`{${tiNum(lo)} ${tiNum(hi)}}`; shade=[[lo,hi]]; marks=[{x:lo,label:f4(lo),acc:1},{x:hi,label:f4(hi),acc:1}]; }
+      else { const c=inorm(P.tail==='LEFT'?a:1-a,mu,sg); out=tiNum(c); shade=[P.tail==='LEFT'?[x0-1,c]:[c,x1+1]]; marks=[{x:c,label:f4(c),acc:1}]; }
+      P.out={lines:[{t:`invNorm(${f.area},${f.mu},${f.sigma}${P.tail==='LEFT'?'':','+P.tail})`},{t:out,r:1}],chart:curveSVG({mu,sd:sg,x0,x1,tk,dec:dc,shade,marks,h:240,axis:''})}; }
+    else if(P.mode==='tcdf'){ const lo=v('lower'),up=v('upper'),df=v('df'); dfOK(df); const val=tcdf(lo,up,df);
+      P.out={lines:[{t:`tcdf(${f.lower},${f.upper},${f.df})`},{t:tiNum(val),r:1}],chart:tChart(df,[[lo,up]],[],[{t:f4(val),x:Math.min(Math.max((Math.max(lo,-4.5)+Math.min(up,4.5))/2,-4),4)}])}; }
+    else if(P.mode==='invT'){ const a=v('area'),df=v('df'); if(!(a>0&&a<1)) throw new Error('The area has to be between 0 and 1. It is the area to the LEFT of the cutoff.'); dfOK(df); const c=invT(a,df);
+      P.out={lines:[{t:`invT(${f.area},${f.df})`},{t:tiNum(c),r:1}],chart:tChart(df,[[-99,c]],[{x:c,label:f4(c),acc:1}],[{t:'area '+f.area,x:Math.min(c,0)-1}])}; }
+    else if(P.mode==='tint'){ const xb=v('xbar'),sx=v('sx'),n=v('n'),cl=v('cl'); if(!(sx>0)) throw new Error('Sx must be positive.'); if(!(n>=2&&Math.round(n)===n)) throw new Error('n must be a whole number, at least 2.'); if(!(cl>0&&cl<1)) throw new Error('C-Level is a decimal like 0.95.');
+      const me=tstar(cl,n-1)*sx/Math.sqrt(n);
+      P.out={lines:[{t:'TInterval'},{t:` (${tiNum(xb-me)},${tiNum(xb+me)})`},{t:` x̄=${tiNum(xb)}`},{t:` Sx=${tiNum(sx)}`},{t:` n=${n}`}],chart:''}; }
+    else { const m0=v('mu0'),xb=v('xbar'),sx=v('sx'),n=v('n'); if(!(sx>0)) throw new Error('Sx must be positive.'); if(!(n>=2&&Math.round(n)===n)) throw new Error('n must be a whole number, at least 2.');
+      const t=(xb-m0)/(sx/Math.sqrt(n)), df=n-1, al=P.alt, pv=al==='GT'?1-Tcdf(t,df):al==='LT'?Tcdf(t,df):2*(1-Tcdf(Math.abs(t),df));
+      const shade=al==='GT'?[[t,99]]:al==='LT'?[[-99,t]]:[[-99,-Math.abs(t)],[Math.abs(t),99]];
+      P.out={lines:[{t:'T-Test'},{t:` μ${ALTSYM[al]}${tiNum(m0)}`},{t:` t=${tiNum(t)}`},{t:` p=${tiNum(pv)}`},{t:` x̄=${tiNum(xb)}`},{t:` Sx=${tiNum(sx)}`},{t:` n=${n}`}],
+        chart:tChart(df,shade,[{x:Math.max(-4.4,Math.min(4.4,t)),label:'t = '+f2(t),acc:1}],[{t:'p = '+f4(pv),x:al==='LT'?-3:3,y:140}])}; }
+  }catch(e){ P.out={err:e.message}; }
+}
+function niceTick(r){ const t=r/8, p=Math.pow(10,Math.floor(Math.log10(t))), m=t/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p; }
+function tickDec(r){ return Math.max(0,-Math.floor(Math.log10(niceTick(r)))); }
+
+/* ================================================================
+   LESSON HELPERS
+   ================================================================ */
+const sxTxt=raw`\sigma_{\bar x}`, mxTxt=raw`\mu_{\bar x}`;
+const S64=raw`\frac{8}{\sqrt{64}}`;
+
+const SORTQ=[
+  ['The average order total of <b>50 randomly selected</b> receipts','S'],
+  ['The standard deviation of <b>all</b> SAT scores this year','P'],
+  ['The average rent of <b>every</b> apartment in San Diego','P'],
+  ['The average rent of <b>200 randomly selected</b> San Diego apartments','S'],
+  ['The standard deviation of commute times in a <b>survey of 400</b> workers','S'],
+  ['The average height of <b>all</b> men in the United States','P']];
+function sortViz(){
+  const items=SORTQ.map(([q,a],i)=>{ const g=st.sort[i]; const right=g&&g===a;
+    return `<div class="sitem${g?(right?' right':' wrong'):''}"><div class="lab">Parameter or statistic?</div><div class="q">${q}</div><div class="row">
+      <button class="btn${g==='P'?' on':''}" data-act="sort" data-v="${i}:P">Parameter</button><button class="btn${g==='S'?' on':''}" data-act="sort" data-v="${i}:S">Statistic</button>
+      ${g?`<span class="verdict ${right?'ok':'bad'}">${right?'✓':'✗ try again'}</span>`:''}</div></div>`; }).join('');
+  const done=SORTQ.every((q,i)=>st.sort[i]===q[1]);
+  return {cap:'Parameter or statistic?',tail:'click one for each',body:`<div class="big">Is each value a <b>parameter</b> or a <b>statistic</b>?</div><div class="sorter">${items}</div>${done?`<div class="readout"><b>All six correct.</b></div>`:''}`};
+}
+
+/* --- section 2 helpers --- */
+function openDay(m=1){
+  for(let j=0;j<m;j++){ const o=Array.from({length:NO},()=>Math.round(order()*100)/100), xb=meanOf(o);
+    st.today={o,xb}; st.hist.push(xb); simPush(sim64,xb); }
+}
+const histChips=()=>`<div class="chips">${st.hist.slice(-12).map((v,i,a)=>`<span class="chip${i===a.length-1?' last':''}">${usd(v)}</span>`).join('')}</div>`;
+const btnOpen1=`<div class="btnrow r"><button class="btn primary" data-act="open" data-v="1">Open the shop</button></div>`;
+const btnWeeks=`<div class="btnrow"><button class="btn primary" data-act="open" data-v="1">+1 day</button><button class="btn primary" data-act="open" data-v="5">+1 week</button><button class="btn primary" data-act="open" data-v="20">+1 month</button></div>`;
+const btnYears=`<div class="btnrow"><button class="btn primary" data-act="open" data-v="20">+1 month</button><button class="btn primary" data-act="open" data-v="250">+1 year</button><button class="btn primary" data-act="open" data-v="2500">+10 years</button></div>`;
+function simReadout(S){ return S.tot>1?`<div class="readout"><span>days: <b>${S.tot.toLocaleString()}</b></span><span>average x̄: <b>${usd(simMean(S))}</b></span><span>SD of x̄: <b>${usd(simSD(S))}</b></span></div>`:`<div class="readout"><span>days: <b>${S.tot}</b></span></div>`; }
+const addDays=()=>`<span class="lab">Add days</span><button class="btn primary" data-act="open" data-v="1">+1</button><button class="btn primary" data-act="open" data-v="20">+1 month</button><button class="btn primary" data-act="open" data-v="250">+1 year</button><button class="btn primary" data-act="open" data-v="2500">+10 years</button><span class="sp"></span><button class="btn" data-act="resetsim">Reset</button>`;
+const X64={x0:10,x1:18,tk:1};
+
+/* --- section 3: the draggable cutoff on x̄ ~ N(14, 1) --- */
+const CX0=10.5, CX1=17.5;
+function cutInfo(){
+  const c=st.cut;
+  if(c.mode==='lt') return {shade:[[-99,c.a]],marks:[{x:c.a,label:usd(c.a),h:'a',acc:1}],p:ncdf(-999,c.a,MU,SDX),lx:Math.min(c.a-.9,13.2),txt:raw`P(\bar x < ${c.a.toFixed(2)})`,cmd:`normalcdf(<b>-999</b>, <b>${c.a.toFixed(2)}</b>, 14, 1)`};
+  if(c.mode==='gt') return {shade:[[c.a,99]],marks:[{x:c.a,label:usd(c.a),h:'a',acc:1}],p:ncdf(c.a,999,MU,SDX),lx:Math.max(c.a+.9,14.8),txt:raw`P(\bar x > ${c.a.toFixed(2)})`,cmd:`normalcdf(<b>${c.a.toFixed(2)}</b>, <b>999</b>, 14, 1)`};
+  const lo=Math.min(c.lo,c.a), hi=Math.max(c.lo,c.a);
+  return {shade:[[lo,hi]],marks:[{x:c.lo,label:usd(c.lo),h:'lo',acc:1},{x:c.a,label:usd(c.a),h:'a',acc:1}],p:ncdf(lo,hi,MU,SDX),lx:(lo+hi)/2,txt:raw`P(${lo.toFixed(2)} < \bar x < ${hi.toFixed(2)})`,cmd:`normalcdf(<b>${lo.toFixed(2)}</b>, <b>${hi.toFixed(2)}</b>, 14, 1)`};
+}
+function cutViz(withCmd,bare){
+  const I=cutInfo();
+  const svg=curveSVG({mu:MU,sd:SDX,x0:CX0,x1:CX1,fmt:money,drag:'cut',shade:I.shade,marks:I.marks,labels:bare?[]:[{t:f4(I.p),x:I.lx}],aria:'Sampling distribution of x-bar: normal, mean 14, standard deviation 1'});
+  return {cap:'Area under the curve = probability',tail:'drag the gold handle',
+    body:svg+(bare?'':`<div class="big">${T(I.txt)} = <b>${f4(I.p)}</b></div>${withCmd?`<div class="cmd">${I.cmd}</div>`:''}`),
+    ctl:`<span class="lab">Find</span>${seg('cutmode',[['lt','less than'],['gt','greater than'],['btw','between']],st.cut.mode)}`};
+}
+const ONE30=POP.filter(v=>v>30).length/POP.length;
+function oneVsAvgViz(){
+  return {cap:'One order vs. the day’s average',tail:'same 2 standard deviations, different answers',
+    body:`<div class="lab" style="text-align:center">One order: the population is skewed</div>`+popHistSVG({normal:true,hot:x=>x>30,h:230,marks:[{x:30,label:'$30',acc:1}]})+
+      `<div class="readout"><span>actual share over $30: <b>${f4(ONE30)}</b></span><span>normal curve says: <b>${f4(1-Phi(2))}</b></span></div>`+
+      `<div class="lab" style="text-align:center;margin-top:.4em">The day’s average of 64 orders: approximately normal (CLT)</div>`+
+      curveSVG({mu:MU,sd:SDX,x0:CX0,x1:CX1,fmt:money,shade:[[16,99]],marks:[{x:16,label:'$16',acc:1}],labels:[{t:f4(1-Phi(2)),x:16.9}],h:200})};
+}
+
+/* --- section 4: area to cutoff --- */
+function invInfo(){
+  const v=st.inv, a=v.area;
+  if(v.tail==='LEFT'){ const c=inorm(a,MU,SDX); return {shade:[[-99,c]],marks:[{x:c,label:usd(c),acc:1}],cmd:`invNorm(<b>${f2(a)}</b>, 14, 1, <b>LEFT</b>) = <b>${f4(c)}</b>`,lab:[{t:f2(a),x:c-.9}]}; }
+  if(v.tail==='RIGHT'){ const c=inorm(1-a,MU,SDX); return {shade:[[c,99]],marks:[{x:c,label:usd(c),acc:1}],cmd:`invNorm(<b>${f2(a)}</b>, 14, 1, <b>RIGHT</b>) = <b>${f4(c)}</b>`,lab:[{t:f2(a),x:c+.8}]}; }
+  const lo=inorm((1-a)/2,MU,SDX), hi=inorm(1-(1-a)/2,MU,SDX);
+  return {shade:[[lo,hi]],marks:[{x:lo,label:usd(lo),acc:1},{x:hi,label:usd(hi),acc:1}],cmd:`invNorm(<b>${f2(a)}</b>, 14, 1, <b>CENTER</b>) = {<b>${f4(lo)}</b>, <b>${f4(hi)}</b>}`,lab:[{t:f2(a),x:MU}]};
+}
+function invViz(tailCtl,hide){
+  const I=invInfo(), v=st.inv;
+  if(hide){ I.marks=I.marks.map(m=>({...m,label:''})); I.lab=[]; I.cmd=''; }
+  return {cap:'From an area to a cutoff',tail:'x̄ ~ N($14, $1)',
+    body:curveSVG({mu:MU,sd:SDX,x0:CX0,x1:CX1,fmt:money,shade:I.shade,marks:I.marks,labels:I.lab,z:true})+(hide?'':`<div class="cmd">${I.cmd}</div>`),
+    ctl:(tailCtl?`<span class="lab">Tail</span>${seg('tail',[['LEFT','LEFT'],['CENTER','CENTER'],['RIGHT','RIGHT']],v.tail)}`:'')+slider('area',1,99,1,Math.round(v.area*100),'Area',f2(v.area))};
+}
+
+/* --- section 5: the t distribution --- */
+function tsimViz(){
+  const S=tsSim(), n=S.n, df=n-1, pct2=S.tot?S.beyond/S.tot:0;
+  return {cap:'t-scores from samples of the pop-up',tail:`n = ${n} orders per sample · pretend μ = ${usd(SECRET)}`,
+    body:xhistSVG(S,{x0:-5,x1:5,tk:1,fmt:x=>String(x),curves:[{mu:0,sd:1,cls:'alt'},{mu:0,sd:1,df}],hot:x=>Math.abs(x)>1.96,marks:[{x:-1.96,label:'−1.96'},{x:1.96,label:'1.96'}],axis:'(x̄ − μ) / (s/√n) for each sample',aria:'Histogram of t-scores'})+
+      `<div class="readout"><span>samples: <b>${S.tot.toLocaleString()}</b></span><span>beyond ±1.96: <b>${pct(pct2)}</b></span><span>normal curve says: <b>5%</b></span><span>t(${df}) says: <b>${pct(2*(1-Tcdf(1.96,df)))}</b></span></div>`+tnLegend(df),
+    ctl:`<span class="lab">Orders per sample</span>${seg('tsn',[[3,'3'],[5,'5'],[10,'10'],[30,'30']],n)}<span class="sp"></span><button class="btn primary" data-act="tsadd" data-v="100">+100 samples</button><button class="btn primary" data-act="tsadd" data-v="1000">+1,000</button>`};
+}
+function tnViz(){
+  const df=st.df;
+  return {cap:'The t distribution',tail:`df = ${df}`,
+    body:tnSVG(df)+tnLegend(df)+`<div class="readout"><span>area beyond ±1.96 under t(${df}): <b>${f4(2*(1-Tcdf(1.96,df)))}</b></span><span>under the normal: <b>0.0500</b></span></div>`,
+    ctl:slider('df',1,60,1,df,'Degrees of freedom','df = '+df)};
+}
+function tcritViz(dfCtl){
+  const C=st.C, df=dfCtl?st.tdf:CDF, t=tstar(C,df), z=zstar(C), tl=(1-C)/2;
+  return {cap:'Critical value t*',tail:`t distribution, df = ${df}`,
+    body:curveSVG({mu:0,sd:1,df,x0:-4.5,x1:4.5,tk:1,dec:0,shade:[[-t,t]],marks:[{x:-t,label:'−'+f3(t),acc:1},{x:t,label:f3(t),acc:1}],labels:[{t:Math.round(C*100)+'%',x:0},{t:f3(tl),x:-t-.75,y:180},{t:f3(tl),x:t+.75,y:180}],axis:'t',h:250})+
+      `<div class="readout"><span>t* = invT(${f3(1-tl)}, ${df}) = <b>${f3(t)}</b></span><span>z* = <b>${f3(z)}</b></span></div>`,
+    ctl:slider('C',80,99,1,Math.round(C*100),'Confidence',Math.round(C*100)+'%')+(dfCtl?slider('tdf',1,60,1,df,'df','df = '+df):'')};
+}
+
+/* --- section 6: confidence intervals --- */
+function newFlip(){ const xb=SECRET+FSD*randn(); st.flip={xb,hit:Math.abs(xb-SECRET)<=FME}; }
+function capAdd(m){ for(let j=0;j<m;j++) st.cap.runs.unshift(sampleInt(CN,0.95)); if(st.cap.runs.length>2000) st.cap.runs.length=2000; }
+function netRuns(){ const Z=netZ(), n=st.net.n, C=st.net.C; return Z.map(z=>{ let s=0; for(let i=0;i<n;i++) s+=z[i]; const m=s/n; let q=0; for(let i=0;i<n;i++) q+=(z[i]-m)*(z[i]-m); return mkInt(SECRET+CSIG*m,CSIG*Math.sqrt(q/(n-1)),n,C); }); }
+const posToN=v=>Math.round(5*Math.pow(80,v/1000)), nToPos=n=>Math.round(1000*Math.log(n/5)/Math.log(80));   // 5 to 400
+function netViz(which){
+  const runs=netRuns(), hit=runs.filter(r=>r.hit).length, w=runs.reduce((a,r)=>a+2*r.me,0)/runs.length;
+  const ctl=which==='C'?slider('netC',80,99,1,Math.round(st.net.C*100),'Confidence',Math.round(st.net.C*100)+'%'):slider('netN',0,1000,1,nToPos(st.net.n),'Orders sampled','n = '+st.net.n)+`<button class="btn" data-act="netn" data-v="25">25</button><button class="btn" data-act="netn" data-v="100">100</button>`;
+  return {cap:'100 samples, 100 nets',tail:`n = ${st.net.n} · ${Math.round(st.net.C*100)}% confidence`,
+    body:forestSVG(runs,{fish:true,rh:3.6,axis:'each row is one sample’s interval'})+`<div class="readout"><span>t* = <b>${f3(tstar(st.net.C,st.net.n-1))}</b></span><span>average width: <b>${usd(w)}</b></span><span>caught the fish: <b>${hit} of 100</b></span></div>`,
+    ctl:ctl+`<button class="btn" data-act="newnet">New samples</button>`};
+}
+
+/* --- section 7: confidence intervals and tests --- */
+function duInfo(){ const C=st.du.C, me=tstar(C,CDF)*CSE, lo=CXB-me, hi=CXB+me, m0=st.du.mu0, t=(CXB-m0)/CSE, p=2*(1-Tcdf(Math.abs(t),CDF)), a=Math.round((1-C)*100)/100;
+  return {C,me,lo,hi,m0,t,p,a,inside:m0>=lo&&m0<=hi}; }
+function duViz(cCtl){
+  const D_=duInfo(), c=Math.round(D_.C*100);
+  const verdict=D_.inside?`<b style="color:var(--ok)">inside</b> → fail to reject H₀`:`<b style="color:var(--bad)">outside</b> → reject H₀`;
+  return {cap:'Does the interval contain μ₀?',tail:`${c}% interval ↔ two-sided test at α = ${D_.a}`,
+    body:mnlineSVG({xb:CXB,lo:D_.lo,hi:D_.hi,ends:true,mu0:D_.m0,drag:'mu0',h:200})+
+      `<div class="big">μ₀ = ${usd(D_.m0)} is ${verdict}</div>
+       <div class="readout"><span>${T(raw`H_0:\ \mu=${D_.m0.toFixed(2)}`)} vs. ${T(raw`H_A:\ \mu\ne ${D_.m0.toFixed(2)}`)}</span></div>
+       <div class="readout"><span>t = <b>${f2(D_.t)}</b></span><span>two-sided p-value = <b>${f4(D_.p)}</b></span><span>${D_.p<D_.a?'&lt;':'&gt;'} α = <b>${D_.a}</b></span></div>`,
+    ctl:(cCtl?`<span class="lab">Confidence</span>${seg('duC',[[0.9,'90%'],[0.95,'95%'],[0.99,'99%']],D_.C)}<span class="sp"></span>`:'')+`<span class="lab">drag μ₀ along the line</span><button class="btn" data-act="mu0" data-v="14">μ₀ = $14</button><button class="btn" data-act="mu0" data-v="15">μ₀ = $15</button>`};
+}
+const RLO=CXB-tstar(.90,CDF)*CSE, RHI=CXB+tstar(.90,CDF)*CSE;      // a 90% interval to "read"
+
+/* --- section 8: hypothesis test (is $15.80 unusual if μ is still $14?) --- */
+const HXB=15.80, HS=6, HN=45, HDF=HN-1, HSE=HS/Math.sqrt(HN), HT=(HXB-MU)/HSE, HPV=1-Tcdf(HT,HDF);
+const HX0=MU-4*HSE, HX1=MU+4*HSE;
+const HASYM={gt:'>',lt:'<',ne:raw`\ne`};
+function htCalc(){
+  const h=st.ht, xb=h.xb, t=(xb-MU)/HSE, d=Math.abs(xb-MU); let p,shade,cmd;
+  if(h.ha==='gt'){ p=1-Tcdf(t,HDF); shade=[[xb,99]]; cmd=`tcdf(<b>${f2(t)}</b>, <b>999</b>, <b>44</b>)`; }
+  else if(h.ha==='lt'){ p=Tcdf(t,HDF); shade=[[-99,xb]]; cmd=`tcdf(<b>-999</b>, <b>${f2(t)}</b>, <b>44</b>)`; }
+  else { p=2*(1-Tcdf(Math.abs(t),HDF)); shade=[[-99,MU-d],[MU+d,99]]; cmd=`2 × tcdf(<b>${f2(Math.abs(t))}</b>, <b>999</b>, <b>44</b>)`; }
+  return {t,p,shade,cmd};
+}
+function htViz(what){
+  const h=st.ht, C=htCalc(), a=h.a, xb=h.xb, drag=what!=='intro'&&what!=='cond';
+  const marks=[{x:xb,label:what==='intro'?'sample: '+usd(xb):usd(xb),acc:1}];
+  if(drag) marks[0].h='a';
+  if(h.ha==='ne'&&(what==='p'||what==='decide')) marks.push({x:2*MU-xb,label:usd(2*MU-xb),acc:1});
+  let bands=null;
+  if(what==='decide'){ const q=k=>MU+invT(k,HDF)*HSE; bands=h.ha==='gt'?[[q(1-a),99]]:h.ha==='lt'?[[-99,q(a)]]:[[-99,q(a/2)],[q(1-a/2),99]]; }
+  const shade=(what==='tails'||what==='p'||what==='decide')?C.shade:[];
+  const svg=curveSVG({mu:MU,sd:HSE,df:HDF,x0:HX0,x1:HX1,fmt:money,z:true,zl:'t',drag:drag?'ht':null,marks,shade,bands,bandTop:true,aria:'Distribution of x-bar if the null hypothesis is true'});
+  const haT=raw`H_A:\ \mu\ ${HASYM[h.ha]}\ 14`;
+  const haSeg=seg('ha',[['gt','HA: μ &gt; 14'],['lt','HA: μ &lt; 14'],['ne','HA: μ ≠ 14']],h.ha);
+  let big='',ctl='',cap='',tail='';
+  if(what==='intro'){ cap='If nothing has changed…'; tail='centered at $14, SE = $0.89'; big=`<div class="big">Is a sample with x̄ = <b>${usd(HXB)}</b> unusual when μ = $14?</div>`; }
+  else if(what==='cond'){ cap='If the conditions hold…'; tail='t distribution, df = 44'; big=`<div class="big">x̄ is centered at <b>$14</b> with SE <b>$${f2(HSE)}</b> if ${T('H_0')} is true</div>`; }
+  else if(what==='tails'){ cap='Which results count as evidence?'; tail='drag the gold handle'; big=`<div class="big">${T(raw`H_0:\ \mu=14`)} &nbsp; ${T(haT)}</div><div class="note" style="text-align:center">Shaded = results at least this extreme in the direction of ${T(raw`H_A`)}</div>`; ctl=haSeg; }
+  else if(what==='t'){ cap='The test statistic'; tail='drag the gold handle'; big=`<div class="big">${T(raw`t=\frac{${xb.toFixed(2)}-14}{6/\sqrt{45}}`)} <span class="op">=</span> <b>${f2(C.t)}</b></div>`; ctl=`<span class="lab">x̄ = ${usd(xb)} is <b>${f2(Math.abs(C.t))}</b> standard errors ${C.t>=0?'above':'below'} $14</span>`; }
+  else if(what==='p'){ cap='The p-value is the shaded area'; tail='if H₀ is true'; big=`<div class="big">p-value <span class="op">=</span> <b>${f4(C.p)}</b></div><div class="cmd">${C.cmd}</div>`; ctl=haSeg; }
+  else { const rej=C.p<a;
+    cap='Compare the p-value to α'; tail=`α = ${a}`;
+    big=`<div class="big">p-value <b>${f4(C.p)}</b> <span class="op">${rej?'&lt;':'&gt;'}</span> α <b>${a}</b> &nbsp;→&nbsp; <b>${rej?'Reject H₀':'Fail to reject H₀'}</b></div>
+      <div class="legend"><span><i style="background:var(--blue);opacity:.5"></i>reject zone (area = α)</span><span><i style="background:var(--acc);opacity:.7"></i>p-value</span></div>`;
+    ctl=`<span class="lab">α</span>${seg('alpha',[[0.1,'0.10'],[0.05,'0.05'],[0.01,'0.01']],a)}<span class="sp"></span>${haSeg}`; }
+  if(drag) ctl+=`<span class="sp"></span><button class="btn" data-act="htreset"${Math.abs(h.xb-HXB)<1e-9?' disabled':''}>Reset to $15.80</button>`;
+  return {cap,tail,body:svg+big,ctl};
+}
+function htRecap(){
+  const row=(s,w)=>`<tr><td><b>${s}</b></td><td>${w}</td></tr>`;
+  return {cap:'The combo-deal test at a glance',tail:'α = 0.05',body:`<table class="mini" style="margin:0 auto"><thead><tr><th>step</th><th>the combo deal</th></tr></thead><tbody>
+    ${row('1. Hypotheses',`${T(raw`H_0:\ \mu=14`)}<br>${T(raw`H_A:\ \mu>14`)}`)}
+    ${row('2. Test statistic',`${T(raw`t=\frac{15.80-14}{6/\sqrt{45}}=${f2(HT)}`)}, df = 44`)}
+    ${row('3. P-value',`${T(raw`P(T\ge ${f2(HT)})=${f4(HPV)}`)}`)}
+    ${row('4. Decision',`${f4(HPV)} &lt; 0.05, so reject ${T('H_0')}`)}
+    ${row('5. Conclusion','Sufficient evidence that the mean order total has increased above $14')}</tbody></table>`};
+}
+
+/* practice: writing hypotheses (all about the shop, all different μ0) */
+const HPQ=[
+ {m0:6,ha:'lt',txt:'The average wait from ordering to pickup has been <b>6 minutes</b>. After adding a second fryer, the manager thinks the mean wait has <b>decreased</b>.',why:'“decreased” → left-sided'},
+ {m0:3.2,ha:'gt',txt:'Orders have averaged <b>3.2 donas</b>. After a “buy 5, get the 6th free” deal, the owner wonders whether the mean number of donas per order has <b>increased</b>.',why:'“increased” → right-sided'},
+ {m0:22,ha:'ne',txt:'Delivery-app orders have averaged <b>$22</b>. After the app changed its fees, the owner wants to know whether the mean delivery order is <b>different</b> now.',why:'“different” → two-sided'},
+ {m0:85,ha:'lt',txt:'The shop has sold an average of <b>85 café de olla</b> per weekend day. After a price increase, the manager worries the mean is <b>lower</b>.',why:'“lower” → left-sided'},
+ {m0:4.5,ha:'gt',txt:'Online reviews have averaged <b>4.5 stars</b>. After a new seasonal menu, the owner thinks the mean rating is <b>higher</b>.',why:'“higher” → right-sided'}];
+const hpVal=t=>{ t=String(t).trim().replace(/^\$/,''); if(!t) return null; const v=parseFloat(t); return isNaN(v)?null:v; };
+const hpSym={gt:'>',lt:'<',ne:raw`\ne`};
+function hpViz(){
+  const H=st.hp, i=H.q, v=hpVal(H.val[i]), ok=v!=null&&v>0, mu=ok?v:10, sd=mu*0.08, sg=H.sel[i], k=1.5;
+  const shade=sg==='gt'?[[mu+k*sd,1e9]]:sg==='lt'?[[-1e9,mu-k*sd]]:sg==='ne'?[[-1e9,mu-k*sd],[mu+k*sd,1e9]]:[];
+  const svg=curveSVG({mu,sd,x0:mu-4*sd,x1:mu+4*sd,tk:1e9,z:true,zl:'t',shade,marks:[{x:mu,label:ok?'μ₀ = '+v:'μ₀ = ?',acc:1}],axis:'x̄',aria:'Distribution of x-bar if the null hypothesis is true'});
+  const vt=ok?String(v):'?';
+  return {cap:'If H₀ is true…',tail:sg?'shaded = evidence for HA':'pick a sign for HA',
+    body:svg+`<div class="big">${T(raw`H_0:\ \mu=`+vt)} &nbsp; ${T(raw`H_A:\ \mu\ `+(sg?hpSym[sg]:raw`\square`)+raw`\ `+vt)}</div><div class="note" style="text-align:center">${sg?'Shaded = results that would count as evidence for H<sub>A</sub> (the tails).':'Choose a sign to see which results would count as evidence.'}</div>`};
+}
+function hpBody(){
+  const H=st.hp, i=H.q, q=HPQ[i], r=H.res[i], v=hpVal(H.val[i]), sg=H.sel[i], vt=(v!=null)?String(v):'μ₀';
+  const ans=`${T(raw`H_0:\ \mu=${q.m0}`)} · ${T(raw`H_A:\ \mu\ ${hpSym[q.ha]}\ ${q.m0}`)} <span class="note">(${q.why})</span>`;
+  let fb='';
+  if(r==='ok') fb=`<div class="key-idea" style="border-color:var(--ok)">✓ Correct. ${ans}</div>`;
+  else if(r) fb=`<div class="key-idea" style="border-color:var(--bad)">${r.join('<br>')}</div>`;
+  return `<p>Same first step as Demo 7, now with ${T(raw`\mu`)} instead of ${T('p')}. For each question, type ${T(raw`\mu_0`)} (the value in ${T('H_0')}) and pick the sign for ${T('H_A')}.</p>
+   <div class="pq"><p><b>Question ${i+1} of ${HPQ.length}.</b> ${q.txt}</p>
+    <div class="line">${T('H_0')}: ${T(raw`\mu`)} <span class="op">=</span> <input class="hpin" data-hp="val" value="${esc(H.val[i])}" size="5" maxlength="7" spellcheck="false" autocomplete="off" inputmode="decimal" aria-label="mu0"></div>
+    <div class="line">${T('H_A')}: ${T(raw`\mu`)} ${seg('hpsign',[['gt','&gt;'],['lt','&lt;'],['ne','≠']],sg||'')} <b>${esc(vt)}</b></div>
+    <div class="row" style="display:flex;gap:.5em;margin:.5em 0;flex-wrap:wrap"><button class="btn primary" data-act="hpcheck">Check answer</button>${rb('hpans'+i,ans,'Show answer')}</div>
+    <div id="hpfb">${fb}</div></div>
+   <div class="row" style="display:flex;gap:.5em;justify-content:space-between"><button class="btn" data-act="hpnav" data-v="-1"${i?'':' disabled'}>◀ Previous question</button><button class="btn" data-act="hpnav" data-v="1"${i<HPQ.length-1?'':' disabled'}>Next question ▶</button></div>`;
+}
+/* practice: wait times after a second fryer */
+const WM0=6, WN=49, WXB=5.4, WS=2.1, WSE=WS/Math.sqrt(WN), WT=(WXB-WM0)/WSE, WPV=Tcdf(WT,WN-1);
+
+/* ================================================================
+   SECTIONS & STEPS
+   ================================================================ */
+const SECS=[
+ {tab:'Pop & Sample',t:'Population vs. sample',steps:[
+  {t:'Meet Barrio Donas',
+   body:()=>`<p><b>Barrio Donas</b> is a Mexican doughnut shop in San Diego: conchas, churro donas, horchata glazes, café de olla.</p>
+     <p>Let’s say that on a typical weekday they ring up <b>64 orders</b>. Last month had 20 non-holiday weekdays, so that’s</p>
+     <div class="line">20 days <span class="op">×</span> 64 orders <span class="op">=</span> ${rb('m1280','1,280 orders')}</div>
+     <p>Let’s also say those orders added up to <b>$17,920</b> in sales. What was the average order total?</p>
+     <div class="line">${fr('$17,920','1,280')} <span class="op">=</span> ${rb('m14','$14.00')}</div>
+     <p>The visual shows every order total from last month. Most orders are a dona or two and a drink. A few are dozen boxes or office orders, which make the <b>long tail on the right</b>. We say the distribution is <b>right-skewed</b>.</p>`,
+   viz:()=>({cap:'Last month at Barrio Donas',tail:'1,280 order totals',body:popHistSVG({marks:st.rev.m14?[{x:MU,label:'average = $14.00',acc:1}]:[]})})},
+  {t:'Population and sample',
+   body:()=>`<p>Recall that a ${hl('pop','<b>population</b>')} is the entire group we are interested in studying, and a ${hl('day'+st.pick,'<b>sample</b>')} is a subset of that group.</p>
+     <p>For Barrio Donas, the population might be ${hl('pop','all of the orders they rang up on weekdays last month')}, whereas the orders from ${hl('day'+st.pick,'one particular day')} would make up a sample.</p>
+     <p class="note">Each tile is one order, colored by its total. Click any day on the calendar to pick a different sample. Hover over a dotted word to highlight it in the picture.</p>`,
+   viz:()=>{ const d=MONTH[st.pick]; return {cap:'Population: all 1,280 orders',tail:`Sample: ${dayLab(st.pick)}`,
+     body:`<div class="flexw"><div style="flex:1.4 1 300px">${calendarSVG({sel:st.pick,click:true})}</div><div style="flex:1 1 280px;max-width:420px">${receiptsSVG(d.o,{max:420,k:'day'+st.pick})}</div></div>`+rcLegend()}; }},
+  {t:'Parameters and statistics',
+   body:()=>`<p>A value we use to describe a <b>population</b> is called a <b>parameter</b>.</p>
+     <p>A value that comes from a <b>sample</b> is called a <b>statistic</b>.</p>
+     <div class="key-idea"><b>P</b>opulation ↔ <b>P</b>arameter &nbsp;·&nbsp; <b>S</b>ample ↔ <b>S</b>tatistic</div>
+     <p>The same kind of number can be either one. It depends on how you define your population. Try sorting the six examples.</p>`,
+   viz:sortViz},
+  {t:'μ, σ and x̄, s',
+   body:()=>{ const d=MONTH[st.pick], dh='day'+st.pick; return `<p>In Demo 7 we looked at proportions. This time we look at <b>means</b> (averages).</p>
+     <p>The ${hl('pop','<b>population mean</b>')} ${T(raw`\mu`)} (“mu”) is a parameter. For all orders last month:</p>
+     <div class="line">${T(raw`\mu`)} <span class="op">=</span> ${fr(rb('pn','$17,920','?'),rb('pd','1,280','?'))} <span class="op">=</span> ${rb('pr','$14.00')}</div>
+     <p>On ${hl(dh,dayLab(st.pick))}, the 64 orders added up to ${usd(d.tot)}. The <b>sample mean</b> ${XB} (“x-bar”) is a statistic:</p>
+     <div class="line">${XB} <span class="op">=</span> ${fr(rb('qn',usd(d.tot)),rb('qd','64'))} <span class="op">=</span> ${rb('qr',usd(d.xb))}</div>
+     <p>Means come with a standard deviation that measures how spread out the values are: ${T(raw`\sigma`)} (“sigma”) for the population and ${T('s')} for a sample.</p>
+     <table class="mini"><thead><tr><th></th><th>describes</th><th>value</th></tr></thead><tbody>
+       <tr><td>${T(raw`\mu`)}</td><td>${hl('pop','the population')} mean (parameter)</td><td>${st.rev.pr?'$14.00':'?'}</td></tr>
+       <tr><td>${T(raw`\sigma`)}</td><td>${hl('pop','the population')} standard deviation (parameter)</td><td>${usd(POPSD)}</td></tr>
+       <tr><td>${XB}</td><td>${hl(dh,'one sample')} mean (statistic)</td><td>${st.rev.qr?usd(d.xb):'?'}</td></tr>
+       <tr><td>${T('s')}</td><td>${hl(dh,'one sample')} standard deviation (statistic)</td><td>${usd(d.s)}</td></tr></tbody></table>
+     <p class="note">Click a different day on the calendar to change the sample.</p>`; },
+   enter:()=>{ st.pick=FEAT; },
+   viz:()=>({cap:'μ describes the month · x̄ describes one day',tail:`${dayLab(st.pick)}: x̄ = ${usd(MONTH[st.pick].xb)}`,
+     body:`<div class="flexw"><div style="flex:1.4 1 300px">${calendarSVG({sel:st.pick,click:true,xb:true})}</div><div style="flex:1 1 280px;max-width:420px">${receiptsSVG(MONTH[st.pick].o,{max:420,k:'day'+st.pick})}</div></div>`+rcLegend()})}
+ ]},
+ {tab:'Variability',t:'Sampling variability and the CLT',steps:[
+  {t:'Every day is different',
+   body:()=>`<p>Let’s say order totals have held steady for years: ${T(raw`\mu = \$14`)} and ${T(raw`\sigma = \$8`)}.</p>
+     <p>On any particular day, though, the average order will vary. Click <b>Open the shop</b> a few times to simulate a day of 64 orders.</p>
+     ${btnOpen1}
+     ${st.hist.length>=3?`<div class="def"><b>Sampling variability:</b> a sample statistic (here, ${XB}) varies from sample to sample depending on which units happen to be selected.</div>`:''}`,
+   viz:()=>({cap:st.today?`Today: x̄ = ${usd(st.today.xb)}`:'Today at Barrio Donas',tail:`${st.hist.length} day${st.hist.length===1?'':'s'} so far`,
+     body:receiptsSVG(st.today?st.today.o:null,{pour:st.pour,max:600})+rcLegend()+histChips()})},
+  {t:'Stack the days',
+   body:()=>`<p>Let’s keep track of every day’s ${XB} by stacking it on a number line. Each square is one day. Try adding a few weeks or months of ${XB}’s.</p>
+     ${btnWeeks}
+     <p>Most days land close to $14. Every so often, a day lands a little farther away.</p>`,
+   viz:()=>({cap:'Every day’s x̄, stacked',tail:'n = 64 orders per day',
+     body:`<div class="${st.anim?'shrinkin':''}" style="max-width:320px;margin:0 auto;width:100%">${receiptsSVG(st.today?st.today.o:null,{pour:st.pour,max:st.anim?600:320})}</div>`+histChips()+`<div class="${st.anim?'fadein':''}">`+xhistSVG(sim64,{...X64,markLast:true,marks:[{x:MU,label:'μ = $14'}],h:260})+simReadout(sim64)+`</div>`,ctl:`<span class="sp"></span><button class="btn" data-act="clearsim">Clear</button>`})},
+  {t:'The long run',
+   body:()=>`<p>Now jump ahead a year, or ten.</p>
+     ${btnYears}
+     <p>Over the long run, the distribution of the daily averages forms a <b>bell curve</b>, even though single orders don’t.</p>
+     ${sim64.tot>=250?`<div class="def"><b>Sampling distribution of ${XB}:</b> the distribution of ${XB} across all possible samples of the same size.</div>`:''}`,
+   viz:()=>({cap:'The sampling distribution of x̄',tail:'n = 64',body:xhistSVG(sim64,{...X64,marks:[{x:MU,label:'μ = $14'}]})+simReadout(sim64),ctl:`<span class="sp"></span><button class="btn" data-act="clearsim">Clear</button>`})},
+  {t:'The center',
+   enter:()=>{ if(sim64.tot<1000) simAdd(sim64,1000-sim64.tot); },
+   body:()=>`<p>The ${hl('mu','middle of this bell curve')} is equal to the population mean.</p>
+     <div class="line">${T(mxTxt)} <span class="op">=</span> ${T(raw`\mu`)} <span class="op">=</span> ${rb('mu','$14')}</div>
+     <p>Check the readout: the average of all the simulated ${XB}’s is ${rb('mus',usd(simMean(sim64)),'?')}, right on top of $14. Some days are high, some are low, but they balance out around ${T(raw`\mu`)}.</p>`,
+   viz:()=>({cap:'The center',tail:`${sim64.tot.toLocaleString()} days`,body:xhistSVG(sim64,{...X64,marks:[{x:MU,label:'μ = $14',k:'mu',acc:1}]})+simReadout(sim64),ctl:addDays()})},
+  {t:'The spread',
+   enter:()=>{ if(sim64.tot<1000) simAdd(sim64,1000-sim64.tot); },
+   body:()=>`<p>The ${hl('sd','spread')} of the bell curve is its standard deviation:</p>
+     ${D(raw`\sigma_{\bar x}=\frac{\sigma}{\sqrt{n}}`)}
+     <div class="line">${T(sxTxt)} <span class="op">=</span> ${T(S64)} <span class="op">=</span> ${T(raw`\frac{8}{8}`)} <span class="op">=</span> ${rb('sd','$1')}</div>
+     <p>One order is typically about $8 from $14. A whole day’s <b>average</b> is typically only about $1 from $14. Averages are much less spread out than single orders, because big and small orders cancel out.</p>`,
+   viz:()=>({cap:'The spread',tail:'σ_x̄ = $1',body:xhistSVG(sim64,{...X64,marks:[{x:MU,label:'$14'}],sdbr:{mu:MU,sd:SDX}})+simReadout(sim64),ctl:addDays()})},
+  {t:'Putting it together',
+   enter:()=>{ if(sim64.tot<1000) simAdd(sim64,1000-sim64.tot); },
+   body:()=>`<p>Together, we say the sampling distribution of ${XB} is approximately normal with</p>
+     ${D(raw`\mu_{\bar x}=\mu \qquad \sigma_{\bar x}=\frac{\sigma}{\sqrt{n}}`)}
+     <p>For Barrio Donas: ${T(raw`\bar x \sim N(\$14,\ \$1)`)}.</p>
+     <div class="def"><b>When is the normal model OK?</b><br>
+       The sample is random, and the values are independent.<br><br>
+       The sample is at most 10% of the population:<br>
+       ${T('n \\le 10\\% \\text{ of } N')}<br>
+       n = 64 and N = 64 × 250 = 16,000 <span class="note">(64 orders/day × 250 non-holiday weekdays in one year)</span><br>
+       ${rb('c3','64 ≤ 1,600 ✓')}<br><br>
+       The population is normal, <b>or</b> ${T(raw`n \ge 30`)}:<br>
+       ${rb('c4','Order totals are skewed, but n = 64 ≥ 30 ✓')}</div>
+     <p>Why does a big enough ${T('n')} rescue a skewed population? That’s the next step.</p>`,
+   viz:()=>({cap:'A normal model for x̄',tail:'N($14, $1)',body:xhistSVG(sim64,{...X64,curves:[{mu:MU,sd:SDX}],marks:[{x:MU,label:'$14'}]})+simReadout(sim64),ctl:addDays()})},
+  {t:'The Central Limit Theorem',
+   enter:()=>{ st.nclt=1; st.zoom=false; },
+   body:()=>{ const n=st.nclt; return `<p>Single orders are <b>right-skewed</b>, so why are the daily averages bell-shaped?</p>
+     <p>Change how many orders go into each average, ${T('n')}, in the visual. Start at <b>n = 1</b>: the “average” of one order is just that order, so you see the skewed population. Then step up.</p>
+     <div class="line">${T(sxTxt)} <span class="op">=</span> ${T(raw`\frac{8}{\sqrt{${n}}}`)} <span class="op">=</span> <b>${usd(SG/Math.sqrt(n))}</b></div>
+     <div class="def"><b>Central Limit Theorem (CLT):</b> for a random sample from <b>any</b> population with mean ${T(raw`\mu`)} and standard deviation ${T(raw`\sigma`)}, the sampling distribution of ${XB} is approximately normal when ${T('n')} is large enough. Rule of thumb: ${T(raw`n\ge 30`)}.</div>
+     <div class="key-idea">Bigger n → more bell-shaped, and a smaller ${T(sxTxt)}. Four times the orders → half the spread: n = 16 gives $2, n = 64 gives $1.</div>
+     <p class="note">Keep the axis at $0 to $48 to see the spread shrink. Switch to <b>zoom to fit</b> to see the shape up close.</p>
+     <p class="note">If the population is already normal, ${XB} is normal for <b>every</b> n. The CLT is what lets us use a normal curve for skewed populations.</p>`; },
+   viz:()=>{ let S=simAtN(); const n=st.nclt, sd=SG/Math.sqrt(n); let ax={x0:0,x1:48,tk:4};
+     if(st.zoom&&n>1){ const x0=Math.max(0,Math.floor((MU-4.2*sd)*2)/2), x1=Math.ceil((MU+4.2*sd)*2)/2; S=rebin(S,x0,x1,(x1-x0)/64); ax={x0,x1,tk:niceTick(x1-x0)}; }
+     return {cap:n===1?'n = 1: just the population':`Averages of ${n} orders`,tail:st.zoom&&n>1?'2,000 simulated days · zoomed in':'2,000 simulated days',
+     body:xhistSVG(S,{...ax,curves:[{mu:MU,sd:SG/Math.sqrt(n),cls:'alt'}],marks:[{x:MU,label:'μ = $14'}],axis:n===1?'one order total':`x̄ = average of ${n} orders`})+simReadout(S)+`<div class="legend"><span><i style="background:var(--blue)"></i>normal curve N($14, σ/√n) (dashed)</span></div>`,
+     ctl:`<span class="lab">Orders per average</span>${seg('nclt',[[1,'1'],[2,'2'],[4,'4'],[10,'10'],[30,'30'],[64,'64'],[256,'256']],n)}<span class="sp"></span><span class="lab">Axis</span>${seg('zoom',[['0','$0 to $48'],['1','zoom to fit']],st.zoom?'1':'0')}`}; }}
+ ]},
+ {tab:'normalcdf',t:'Probabilities from a sampling distribution',steps:[
+  {t:'Drag the cutoff',
+   enter:()=>{ st.cut.mode='gt'; st.cut.a=15.5; },
+   body:()=>`<p>Since ${T(raw`\bar x \sim N(\$14,\ \$1)`)}, we can find the probability of seeing a particular kind of day. For example: what’s the probability that tomorrow’s average order is <b>more than $15.50</b>?</p>
+     <p>The total area under the curve is 1 (100% of days). The area over any stretch of the number line is the probability that ${XB} lands there. Drag the gold handle, and switch between <b>less than</b>, <b>greater than</b>, and <b>between</b>, to see how the shaded area changes.</p>`,
+   viz:()=>cutViz(false)},
+  {t:'normalcdf',
+   body:()=>`<p>Same command as Demo 7. On the calculator, areas under a normal curve come from</p>
+     <div class="cmd">normalcdf(<b>lower</b>, <b>upper</b>, <b>μ</b>, <b>σ</b>)</div>
+     <p>For an <b>average</b>, the σ you type is ${T(raw`\sigma_{\bar x}=\sigma/\sqrt n`)}, not ${T(raw`\sigma`)}. Use −999 and 999 as “open” ends.</p>
+     <table class="mini"><thead><tr><th>to find</th><th>lower</th><th>upper</th></tr></thead><tbody>
+       <tr><td>${T(raw`P(\bar x < a)`)}</td><td class="c"><code>-999</code></td><td class="c"><code>a</code></td></tr>
+       <tr><td>${T(raw`P(\bar x > a)`)}</td><td class="c"><code>a</code></td><td class="c"><code>999</code></td></tr>
+       <tr><td>${T(raw`P(a < \bar x < b)`)}</td><td class="c"><code>a</code></td><td class="c"><code>b</code></td></tr></tbody></table>`,
+   viz:()=>cutViz(true)},
+  {t:'On the TI-84',
+   enter:()=>{ resetPlay('normalcdf'); st.cut.mode='gt'; st.cut.a=15.5; },
+   body:()=>`<p>Let’s find ${T(raw`P(\bar x > 15.50)`)} on the TI-84 Plus CE. Follow these keystrokes, then type the values into the calculator.</p>
+     <ol class="ksteps">
+      <li>Press ${key2()}, then ${key('vars')} (<b>distr</b>).</li>
+      <li>Choose <b>2:normalcdf(</b>.</li>
+      <li>Fill in the four lines:
+        <div class="line">lower: <code>15.5</code><br>upper: <code>999</code><br>μ: <code>14</code><br>σ: <code>${SIGT}</code></div></li>
+      <li>Move down to <b>Paste</b> and press ${key('enter')}.</li>
+      <li>Press ${key('enter')} again to calculate.</li>
+     </ol>
+     <p class="note">Typing the σ: ${key('8')} ${key('÷')}, then <code>√(</code> is ${key2()} ${key('x²')}. Close the parenthesis. Typing <code>1</code> works too, since 8/√64 = 1.</p>
+     ${older(`There is no fill-in screen. Type the whole command on the home screen: <code>normalcdf(15.5,999,14,8/√(64))</code>, then press enter.`)}
+     <p>${rb('a155',`≈ ${f4(ncdf(15.5,999,MU,SDX))}. On about 6.7% of days, the average order is over $15.50.`,'Show the answer','wide')}</p>
+     <div class="pq"><p><b>Your turn: break-even.</b> Let’s say it costs <b>$832</b> a day to run the shop. With 64 orders, the average order has to be at least ${T(raw`832/64=\$13`)} to break even. What is the probability the shop <b>loses money</b> on a given day?</p>
+     <div class="sol">${rb('pr1',`<div>${T(raw`P(\bar x<13)`)}: normalcdf(−999, 13, 14, ${SIGT}) ≈ <b>${f4(ncdf(-999,13,MU,SDX))}</b>. About 1 day in 6.</div>`,'Show solution','wide')}</div></div>`,
+   viz:()=>playViz({nomodes:true,cut:true})},
+  {t:'One order vs. the day’s average',
+   body:()=>`<p>Compare two questions that look alike:</p>
+     <ol><li>What’s the probability that <b>one order</b> is more than <b>$30</b>?</li>
+     <li>What’s the probability that a <b>day’s average</b> of 64 orders is more than <b>$16</b>?</li></ol>
+     <p>Both cutoffs are 2 standard deviations above $14: ${T(raw`(30-14)/8=2`)} and ${T(raw`(16-14)/1=2`)}.</p>
+     <p>For the average, the CLT says ${XB} is approximately normal, so normalcdf(16, 999, 14, 1) ≈ ${rb('oa2',f4(1-Phi(2)))} is trustworthy.</p>
+     <p>For one order, normalcdf(30, 999, 14, 8) would also give 0.0228, but that assumes single orders follow a normal curve. They don’t (top of the visual). Last month, ${rb('oa1',`${pct(ONE30)} of orders were over $30`)}, about twice what the normal curve says.</p>
+     <div class="key-idea">One value: use ${T(raw`\sigma`)}, and only if the population itself is normal.<br>An average of n values: use ${T(raw`\sigma/\sqrt n`)}, and the CLT covers skewed populations when ${T(raw`n\ge30`)}.</div>`,
+   viz:oneVsAvgViz},
+  {t:'Practice',
+   body:()=>`<p>Remember ${T(raw`\bar x\sim N(\$14,\ \$1)`)} for a weekday of 64 orders.</p>
+     <div class="pq"><ol type="a">
+      <li>What is the probability that a day’s average order is <b>between $13.50 and $15</b>?<div class="sol">${rb('rm1',`normalcdf(13.5, 15, 14, 1) ≈ <b>${f4(ncdf(13.5,15,MU,SDX))}</b>`,'Show solution','wide')}</div></li>
+      <li>Saturdays are busier: about <b>100 orders</b>, with the same ${T(raw`\mu`)} and ${T(raw`\sigma`)}. What is ${T(raw`\sigma_{\bar x}`)}, and what is the probability a Saturday’s average is <b>more than $15.50</b>?<div class="sol">${rb('rm2',`${T(raw`\sigma_{\bar x}=8/\sqrt{100}=0.8`)}. normalcdf(15.5, 999, 14, 0.8) ≈ <b>${f4(ncdf(15.5,999,MU,0.8))}</b>, less than half the weekday chance (0.0668). Bigger n → averages stay closer to $14.`,'Show solution','wide')}</div></li>
+      <li>What is the probability a weekday’s sales (64 orders) top <b>$1,000</b>?<div class="sol">${rb('rm3',`Sales over $1,000 means ${T(raw`\bar x>1000/64=15.625`)}.<br>normalcdf(15.625, 999, 14, 1) ≈ <b>${f4(ncdf(15.625,999,MU,SDX))}</b>, about 1 weekday in 19.`,'Show solution','wide')}</div></li>
+     </ol></div>`,
+   enter:()=>{ resetPlay('normalcdf'); st.cut.mode='btw'; st.cut.lo=13.5; st.cut.a=15; },
+   viz:()=>playViz({nomodes:true,cut:true})}
+ ]},
+ {tab:'invNorm',t:'Working backwards: from a probability to a cutoff',steps:[
+  {t:'Flip the question',
+   enter:()=>{ st.inv.tail='RIGHT'; st.inv.area=0.10; },
+   body:()=>`<p>So far we’ve gone from a <b>value</b> of ${XB} to a <b>probability</b>.</p>
+     <p>Now let’s go the other way. The owner wants to give the staff a bonus on the <b>best 10%</b> of days. They need to know:</p>
+     <p style="font-weight:700">What average order is so high that only 10% of days go above it?</p>
+     <p>Slide the area to see where the cutoff lands.</p>`,
+   viz:()=>invViz(false)},
+  {t:'invNorm and the tail',
+   body:()=>`<p>The calculator goes from an area to a cutoff with</p>
+     <div class="cmd">invNorm(<b>area</b>, <b>μ</b>, <b>σ</b>, <b>Tail</b>)</div>
+     <table class="mini"><thead><tr><th>Tail</th><th>the area is…</th><th>you get</th></tr></thead><tbody>
+       <tr><td><code>LEFT</code></td><td>to the left of the cutoff</td><td>one cutoff</td></tr>
+       <tr><td><code>RIGHT</code></td><td>to the right of the cutoff</td><td>one cutoff</td></tr>
+       <tr><td><code>CENTER</code></td><td>in the middle</td><td>two cutoffs</td></tr></tbody></table>
+     <p class="note">As before, the σ for an average is ${T(raw`\sigma/\sqrt n`)}.</p>`,
+   viz:()=>invViz(true)},
+  {t:'On the TI-84',
+   enter:()=>{ resetPlay('invNorm'); st.inv.tail='RIGHT'; st.inv.area=0.10; },
+   body:()=>`<p>Let’s find the cutoff with 10% of days above it:</p>
+     <div class="line">invNorm(0.10, 14, ${T(S64)}, RIGHT)</div>
+     <ol class="ksteps">
+      <li>Press ${key2()}, then ${key('vars')} (<b>distr</b>).</li>
+      <li>Choose <b>3:invNorm(</b>.</li>
+      <li>Fill in the lines:
+        <div class="line">area: <code>0.10</code><br>μ: <code>14</code><br>σ: <code>${SIGT}</code><br>Tail: <code>RIGHT</code></div></li>
+      <li>Move down to <b>Paste</b> and press ${key('enter')}.</li>
+      <li>Press ${key('enter')} again to calculate.</li>
+     </ol>
+     <p>${rb('b10',`≈ ${f4(inorm(.9,MU,SDX))}. Bonus days are days with an average order of about $15.28 or more.`,'Show the answer','wide')}</p>
+     <p>In sales, that’s</p>
+     <div class="line">${rb('b10b','$15.28')} × 64 orders <span class="op">=</span> ${rb('b10c',usd(inorm(.9,MU,SDX)*64)+' in a day')}</div>`,
+   viz:()=>playViz({nomodes:true,inv:true})},
+  {t:'The middle 95%',
+   enter:()=>{ resetPlay('invNorm'); st.inv.tail='CENTER'; st.inv.area=0.95; },
+   body:()=>`<p>CENTER is handy for “typical” days. Where do the <b>middle 95%</b> of days’ averages fall?</p>
+     <div class="line">invNorm(0.95, 14, ${T(S64)}, CENTER) <span class="op">=</span> ${rb('m95',`{${f4(inorm(.025,MU,SDX))}, ${f4(inorm(.975,MU,SDX))}}`)}</div>
+     <p>On 95% of days, the average order is between ${rb('m95b','$12.04 and $15.96')}.</p>
+     <p>Both cutoffs are about 1.96 standard deviations from the center: ${T(raw`14 \pm 1.96(1)`)}. That 1.96 comes back when we build confidence intervals.</p>
+     ${older(`invNorm has no Tail option: it always uses the area to the <b>left</b>. For the middle 95%, leave 2.5% in each tail:<br><code>invNorm(0.025, 14, 1)</code> = 12.04 and <code>invNorm(0.975, 14, 1)</code> = 15.96.`)}`,
+   viz:()=>playViz({nomodes:true,inv:true})},
+  {t:'Practice',
+   body:()=>`<p>Remember ${T(raw`\bar x\sim N(\$14,\ \$1)`)} for a weekday of 64 orders.</p>
+     <div class="pq"><ol type="a">
+      <li>Between what two values do the <b>middle 90%</b> of days’ averages fall?<div class="sol">${rb('iv1',`invNorm(0.90, 14, 1, CENTER) ≈ <b>{${f4(inorm(.05,MU,SDX))}, ${f4(inorm(.95,MU,SDX))}}</b>`,'Show solution','wide')}</div></li>
+      <li>The slowest <b>5%</b> of days have an average order below what amount? What are that day’s sales?<div class="sol">${rb('iv2',`invNorm(0.05, 14, 1, LEFT) ≈ <b>${f4(inorm(.05,MU,SDX))}</b>. ${usd(inorm(.05,MU,SDX))} × 64 ≈ <b>${usd(inorm(.05,MU,SDX)*64)}</b> in sales.`,'Show solution','wide')}</div></li>
+      <li>On Saturdays (n = 100, ${T(raw`\sigma_{\bar x}=0.8`)}), where do the middle 95% of averages fall? Compare to weekdays.<div class="sol">${rb('iv3',`invNorm(0.95, 14, 0.8, CENTER) ≈ <b>{${f4(inorm(.025,MU,.8))}, ${f4(inorm(.975,MU,.8))}}</b>. Narrower than the weekday range ($12.04 to $15.96), because averages of more orders vary less.`,'Show solution','wide')}</div></li>
+     </ol></div>`,
+   enter:()=>{ resetPlay('invNorm'); st.inv.tail='CENTER'; st.inv.area=0.9; },
+   viz:()=>playViz({nomodes:true,inv:true})}
+ ]},
+ {tab:'t distribution',t:'When σ is unknown: the t distribution',steps:[
+  {t:'When σ is unknown',
+   body:()=>`<p>So far we knew ${T(raw`\sigma=\$8`)} from years of sales. In real life we almost never know ${T(raw`\sigma`)}.</p>
+     <p>Let’s say the owner sets up a <b>pop-up stand</b> near a college campus. Nobody knows the average order there, or how spread out the orders are. All they have is a random sample of <b>${CN} orders</b> (the dots in the visual):</p>
+     <div class="line">${XB} <span class="op">=</span> ${rb('t_x',usd(CXB))} <span class="op">·</span> ${T('s')} <span class="op">=</span> ${rb('t_s',usd(CS))}</div>
+     <p>We can’t compute ${T(raw`\sigma/\sqrt n`)} without ${T(raw`\sigma`)}, so we use the sample standard deviation ${T('s')} in its place. That estimate is called the ${hl('se','<b>standard error</b>')}:</p>
+     ${D(raw`SE=\frac{s}{\sqrt{n}}`)}
+     <div class="line">SE <span class="op">=</span> ${T(raw`\frac{5}{\sqrt{25}}`)} <span class="op">=</span> ${rb('t_se','$1.00')}</div>
+     <p class="note">Same idea as Demo 7: we didn’t know p, so we plugged in p̂. Here we don’t know σ, so we plug in s.</p>`,
+   viz:()=>({cap:'A random sample at the pop-up',tail:`n = ${CN} orders`,body:dotplotSVG(CSAMP,{xb:!!st.rev.t_x,sbar:!!st.rev.t_s})})},
+  {t:'Using s adds wiggle',
+   enter:()=>{ st.tsn=5; },
+   body:()=>`<p>With ${T(raw`\sigma`)} known, the z-score ${T(raw`z=\frac{\bar x-\mu}{\sigma/\sqrt n}`)} follows the standard normal curve. Swap in ${T('s')} and we get the <b>t statistic</b>:</p>
+     ${D(raw`t=\frac{\bar x-\mu}{s/\sqrt{n}}`)}
+     <p>The catch: ${T('s')} changes from sample to sample too. Sometimes it comes out small, which makes ${T('t')} land far from 0.</p>
+     <p>The visual pretends we know the truth at the pop-up (${T(raw`\mu=\$12.75`)}) and takes many small samples. For each one it computes ${T('t')}. With a normal curve, 5% would land beyond ±1.96. Check the readout.</p>
+     <div class="key-idea">Using ${T('s')} instead of ${T(raw`\sigma`)} adds variability, especially with small samples. The normal curve is too skinny. We need a curve with <b>heavier tails</b>.</div>
+     <p class="note">Try 3, 5, 10 and 30 orders per sample. With bigger samples, ${T('s')} is a better estimate of ${T(raw`\sigma`)}, and the t-scores get closer to normal.</p>`,
+   viz:tsimViz},
+  {t:'The t distribution',
+   enter:()=>{ st.df=4; },
+   body:()=>`<p>That heavier-tailed curve is <b>Student’s t distribution</b>. Slide the degrees of freedom in the visual.</p>
+     <table class="mini"><tbody>
+      <tr><td>1.</td><td>Total area under the curve is 1.</td></tr>
+      <tr><td>2.</td><td>It is set by the <b>degrees of freedom</b>: ${T('df = n - 1')}.</td></tr>
+      <tr><td>3.</td><td>Symmetric and centered at 0.</td></tr>
+      <tr><td>4.</td><td>More spread out than the normal curve: more area in the tails.</td></tr>
+      <tr><td>5.</td><td>Gets closer to the standard normal as df grows.</td></tr></tbody></table>
+     <div class="aside"><b>Why “Student”?</b> William Gosset worked for the Guinness Brewery, testing small batches of beer. He found the normal curve didn’t work for small samples when σ was estimated, so he worked out a new curve. Guinness didn’t want competitors to know, so he published under the pen name “Student.”</div>`,
+   viz:tnViz},
+  {t:'tcdf',
+   enter:()=>{ resetPlay('tcdf'); },
+   body:()=>`<p>Areas under a t curve come from <b>tcdf</b>. It works like normalcdf, but the curve is always centered at 0, so you give it a t-score and the df instead of μ and σ:</p>
+     <div class="cmd">tcdf(<b>lower</b>, <b>upper</b>, <b>df</b>)</div>
+     <p>Let’s find ${T(raw`P(T > 2.064)`)} with df = 24:</p>
+     <ol class="ksteps">
+      <li>Press ${key2()}, then ${key('vars')} (<b>distr</b>).</li>
+      <li>Choose <b>6:tcdf(</b>.</li>
+      <li>Fill in the lines:
+        <div class="line">lower: <code>2.064</code><br>upper: <code>999</code><br>df: <code>24</code></div></li>
+      <li>Move down to <b>Paste</b> and press ${key('enter')} twice.</li>
+     </ol>
+     ${older(`Type <code>tcdf(2.064,999,24)</code> on the home screen.`)}
+     <p>${rb('tc1',`≈ ${f4(tcdf(2.064,999,24))}. Under the normal curve, P(Z &gt; 2.064) is only ${f4(1-Phi(2.064))}: the t curve has more area in its tails.`,'Show the answer','wide')}</p>
+     <div class="pq"><p><b>Your turn.</b> Find ${T(raw`P(T < -1.5)`)} with df = 9.</p><div class="sol">${rb('tc2',`tcdf(−999, −1.5, 9) ≈ <b>${f4(Tcdf(-1.5,9))}</b>`,'Show solution','wide')}</div></div>
+     <p class="note">We’ll use tcdf for p-values in section 8.</p>`,
+   viz:()=>playViz({nomodes:true})},
+  {t:'invT and t*',
+   enter:()=>{ resetPlay('invT'); st.C=0.95; st.tdf=24; },
+   body:()=>`<p>Going backwards, from an area to a t-score, uses <b>invT</b>. For confidence intervals we need the ${T('t^*')} that leaves the middle ${T('C')} between ${T('-t^*')} and ${T('t^*')}.</p>
+     <div class="cmd">invT(<b>area to the left</b>, <b>df</b>)</div>
+     <p>invT has no Tail option, so give it the area to the <b>left</b> of ${T('t^*')}: the middle C plus the left tail, ${T(raw`1-\frac{1-C}{2}`)}. For 95%: ${T(raw`1-\frac{0.05}{2}=0.975`)}.</p>
+     <ol class="ksteps">
+      <li>Press ${key2()}, then ${key('vars')} (<b>distr</b>).</li>
+      <li>Choose <b>4:invT(</b>.</li>
+      <li>Fill in: area: <code>0.975</code>, df: <code>24</code></li>
+      <li>Move down to <b>Paste</b> and press ${key('enter')} twice.</li>
+     </ol>
+     ${older(`The TI-84 Plus has invT (OS 2.30 or newer): type <code>invT(0.975,24)</code>. The TI-83 Plus has no invT: use a t table, row df = 24, column 0.025.`)}
+     <table class="mini"><thead><tr><th>df</th><th>90%</th><th>95%</th><th>99%</th></tr></thead><tbody>
+      ${[4,9,24,99].map(df=>`<tr><td>${df}</td>${[.9,.95,.99].map(C=>`<td class="c">${f3(tstar(C,df))}</td>`).join('')}</tr>`).join('')}
+      <tr><td>${T('z^*')}</td>${[.9,.95,.99].map(C=>`<td class="c">${f3(zstar(C))}</td>`).join('')}</tr></tbody></table>
+     <p>${T('t^*')} is always bigger than ${T('z^*')}, and the gap shrinks as df grows.</p>
+     <div class="pq"><p><b>Your turn.</b> Find ${T('t^*')} for 99% confidence with n = 10.</p><div class="sol">${rb('it1',`df = 9. invT(0.995, 9) ≈ <b>${f4(invT(.995,9))}</b>`,'Show solution','wide')}</div></div>`,
+   viz:()=>playViz({nomodes:true,viz:tcritViz(true)})}
+ ]},
+ {tab:'CIs',t:'Confidence intervals for μ',steps:[
+  {t:'When μ is unknown',
+   body:()=>`<p>Back to the pop-up stand. The owner wants to know the average order total for <i>all</i> pop-up orders, ${T(raw`\mu`)}, to decide whether the stand is worth running.</p>
+     <p>From the random sample of <b>${CN}</b> orders:</p>
+     <div class="line">${XB} <span class="op">=</span> ${rb('ci_x',usd(CXB))}</div>
+     <p>That’s our best single guess for ${T(raw`\mu`)}, called a <b>point estimate</b>.</p>`,
+   viz:()=>({cap:'One sample',tail:`n = ${CN}`,body:dotplotSVG(CSAMP,{xb:true})+mnlineSVG({xb:st.rev.ci_x?CXB:null,unknown:true,h:150})})},
+  {t:'Wiggle room',
+   body:()=>`<p>Would you bet that the pop-up’s true mean is <i>exactly</i> $12.40? Probably not. A different 25 orders would give a different ${XB}.</p>
+     <p>So we add some wiggle room: ${XB} plus or minus something, say ±$1, giving ($11.40, $13.40). Drag the slider to change it.</p>
+     <div class="key-idea">Our goal is a <b>process</b> for choosing the wiggle room, so we know how often the interval would capture the true mean.</div>`,
+   viz:()=>({cap:'Point estimate ± wiggle room',tail:`± ${usd(st.wig)}`,body:mnlineSVG({xb:CXB,lo:CXB-st.wig,hi:CXB+st.wig,ends:true,unknown:true}),ctl:slider('wig',0,40,1,Math.round(st.wig*10),'Wiggle room','± '+usd(st.wig))})},
+  {t:'A better way to wiggle',
+   enter:()=>{ if(!st.flip) newFlip(); },
+   body:()=>`<p>From section 4: for 95% of samples, ${XB} lands within <b>1.96</b> standard deviations of ${T(raw`\mu`)}.</p>
+     <p>Flip that around: if ${XB} is within 1.96σ of ${T(raw`\mu`)}, then ${T(raw`\mu`)} is within 1.96σ of ${XB}. It’s the same distance either way.</p>
+     <p>So if we reach 1.96σ out from ${XB} in both directions, we’ll catch ${T(raw`\mu`)} for 95% of samples. Click <b>New sample</b> a few times: the two answers always match. Use <b>Show me a miss</b> to check that they match then too.</p>
+     <p class="note">This picture pretends we know σ. Next we fix that.</p>`,
+   viz:()=>({cap:'The same distance, both directions',tail:'pretend we know μ and σ',body:flipSVG(st.flip),ctl:`<button class="btn primary" data-act="flip">New sample</button><button class="btn" data-act="flipmiss">Show me a miss</button>`})},
+  {t:'Confidence and t*',
+   enter:()=>{ resetPlay('invT'); st.C=0.95; },
+   body:()=>`<p>That “95%” is the <b>confidence level</b>, ${T('C')}: how often our process should succeed.</p>
+     <p>With σ known, we’d use ${T('z^*')} = 1.96. We <b>don’t</b> know σ (we’ll use ${T('s')}), so section 5 says to use the t distribution with ${T('df = n - 1 = 24')}:</p>
+     <div class="cmd">invT(<b>0.975</b>, <b>24</b>)</div>
+     <div class="line">${T('t^*')} <span class="op">=</span> ${rb('ci_t',f4(CT))}</div>
+     <table class="mini"><thead><tr><th>C</th><th>90%</th><th>95%</th><th>99%</th></tr></thead><tbody>
+      <tr><td>${T('t^*')} (df 24)</td><td>${rb('t90',f3(tstar(.9,24)))}</td><td>${rb('t95',f3(tstar(.95,24)))}</td><td>${rb('t99',f3(tstar(.99,24)))}</td></tr>
+      <tr><td>${T('z^*')}</td><td class="c">1.645</td><td class="c">1.960</td><td class="c">2.576</td></tr></tbody></table>
+     <p class="note">Slide the confidence level in the visual, or type into the calculator.</p>`,
+   viz:()=>playViz({nomodes:true,viz:tcritViz(false)})},
+  {t:'Standard error',
+   body:()=>`<p>Next we need the spread. With σ known it would be ${T(raw`\sigma/\sqrt n`)}. We plug in ${T('s')} instead, which gives the ${hl('se','<b>standard error</b>')}:</p>
+     ${D(raw`SE=\frac{s}{\sqrt{n}}`)}
+     <div class="line">SE <span class="op">=</span> ${T(raw`\frac{5.00}{\sqrt{25}}`)} <span class="op">=</span> ${rb('ci_se',usd(CSE))}</div>`,
+   viz:()=>({cap:'Standard error',tail:'measured from x̄',body:mnlineSVG({xb:CXB,se:st.rev.ci_se?CSE:null,unknown:true})})},
+  {t:'Build the interval',
+   body:()=>`<p>Now put it together. The <b>margin of error</b> is how far we reach out from ${XB}:</p>
+     ${D(raw`ME = t^*\times SE = t^*\frac{s}{\sqrt{n}}`)}
+     <div class="line">ME <span class="op">=</span> ${f3(CT)} <span class="op">×</span> 1.00 <span class="op">=</span> ${rb('me',f4(CME))}</div>
+     ${D(raw`\bar x \pm ME`)}
+     <div class="line">12.40 ± ${f4(CME)} <span class="op">=</span> ( ${rb('lo',f4(CLO))} , ${rb('hi',f4(CHI))} )</div>
+     ${st.rev.lo&&st.rev.hi?`<div class="key-idea">We are 95% confident that the mean order total for all pop-up orders is between ${usd(CLO)} and ${usd(CHI)}.</div>`:''}
+     <div class="def"><b>Check first.</b> Random sample ✓. 25 orders is less than 10% of all pop-up orders ✓. Normal population or big enough n:
+       <ul style="margin:.3em 0"><li>n &lt; 15: the data should look close to normal.</li><li>15 ≤ n ≤ 40: fine if the data are unimodal and roughly symmetric.</li><li>n &gt; 40: fine even if the data are skewed.</li></ul>
+       Here n = 25, and the dot plot (section 5) is single-peaked and roughly symmetric ✓.</div>`,
+   viz:()=>{ const me=st.rev.me, ends=st.rev.lo&&st.rev.hi; return {cap:'95% confidence interval',tail:'x̄ ± ME',body:mnlineSVG({xb:CXB,lo:me?CLO:null,hi:CHI,me:!!me,ends,unknown:true})}; }},
+  {t:'TInterval',
+   enter:()=>{ resetPlay('tint'); },
+   body:()=>`<p>The calculator does all of that in one go with <b>TInterval</b> (the means version of 1-PropZInt). Follow these keystrokes, then type the values into the calculator.</p>
+     <ol class="ksteps">
+      <li>Press ${key('stat')}, then ${key('▶')} twice to reach <b>TESTS</b>.</li>
+      <li>Choose <b>8:TInterval</b>.</li>
+      <li>On <b>Inpt</b>, highlight <b>Stats</b> and press ${key('enter')}. (Choose <b>Data</b> instead if the raw values are in a list like L1.)</li>
+      <li>Fill in the lines:
+        <div class="line">x̄: <code>${CXB}</code><br>Sx: <code>${CS}</code> (the sample standard deviation s)<br>n: <code>${CN}</code><br>C-Level: <code>0.95</code></div></li>
+      <li>Move down to <b>Calculate</b> and press ${key('enter')}.</li>
+     </ol>
+     <p class="note">TInterval finds t* and the df for you. Use it to check your work, but know how to build the interval by hand. Exams ask for t*, SE, and ME separately.</p>`,
+   viz:()=>playViz({nomodes:true,viz:{body:mnlineSVG({xb:CXB,lo:CLO,hi:CHI,ends:true,h:170,axis:''})}})},
+  {t:'What does 95% confident mean?',
+   enter:()=>{ if(!st.cap.runs.length) capAdd(1); },
+   body:()=>{ const R=st.cap.runs, h=R.filter(r=>r.hit).length;
+     return `<p>Here’s something only a demo can do: <b>pretend we know the truth</b>. Say the mean of all pop-up orders is exactly ${usd(SECRET)}. Each click takes a brand-new random sample of 25 orders and builds its 95% t interval.</p>
+     <div class="big">caught: <b>${h}</b> of ${R.length} (${R.length?pct(h/R.length):'–'})</div>
+     <p>About 95% of the intervals catch ${T(raw`\mu`)}. Most misses come from the <b>more extreme</b> ${XB}’s, out in the tails (top). A sample with an unusually small ${T('s')} can also miss, because its interval comes out too narrow.</p>
+     <div class="key-idea">95% confidence is about the <b>process</b>: about 95% of intervals built this way contain ${T(raw`\mu`)}. Any one interval either does or doesn’t, and in real life we never get to find out which.</div>`; },
+   viz:()=>({cap:'Sample after sample',tail:`n = ${CN} · 95%`,body:capCurveSVG(st.cap.runs)+forestSVG(st.cap.runs.slice(0,40),{rh:6.5,minRows:40}),
+     ctl:`<span class="lab">Run</span><button class="btn primary" data-act="cap" data-v="1">+1 sample</button><button class="btn primary" data-act="cap" data-v="20">+20</button><button class="btn primary" data-act="cap" data-v="100">+100</button><span class="sp"></span><button class="btn" data-act="capclear">Reset</button>`})},
+  {t:'Bigger net, more confident',
+   enter:()=>{ st.net.n=25; },
+   body:()=>`<p>Think of the interval as a <b>net</b> and ${T(raw`\mu`)} as a <b>fish</b>.</p>
+     <p>You’re more confident you’ll catch the fish with a bigger net. But a bigger net tells you less about exactly where the fish is.</p>
+     <p>Slide the confidence level to see the net change size.</p>
+     <div class="key-idea">Higher C → bigger ${T('t^*')} → bigger ME → wider interval</div>
+     <table class="mini"><thead><tr><th>C</th><th>${T('t^*')}</th><th>pop-up interval</th></tr></thead><tbody>
+      ${[0.9,0.95,0.99].map(C=>{ const me=tstar(C,CDF)*CSE; return `<tr><td>${Math.round(C*100)}%</td><td>${f3(tstar(C,CDF))}</td><td>12.40 ± ${f4(me)}</td></tr>`; }).join('')}</tbody></table>`,
+   viz:()=>netViz('C')},
+  {t:'More data, narrower interval',
+   enter:()=>{ st.net.C=0.95; },
+   body:()=>`<p>Which shop would you trust more: one with a 4.6★ average from <b>5</b> reviews, or a 4.6★ average from <b>500</b>?</p>
+     <p>With more data, one weird order can’t throw off the average much. Slide the number of orders sampled.</p>
+     <div class="key-idea">Bigger n → smaller SE → smaller ME → narrower interval</div>
+     <p>Because n sits under a square root, you need about <b>4 times</b> the orders to cut the width in half. Compare n = 25 and n = 100. (With small samples, t* also shrinks as n grows, which narrows the interval a little more.)</p>`,
+   viz:()=>netViz('n')}
+ ]},
+ {tab:'CI ↔ test',t:'Using a confidence interval to make a decision',steps:[
+  {t:'Does the interval contain $14?',
+   enter:()=>{ st.du.mu0=14; st.du.C=0.95; },
+   body:()=>`<p>The owner’s main shop averages ${T(raw`\$14`)} an order. Is the pop-up’s mean <b>different</b> from $14? That’s a two-sided test:</p>
+     <div class="line">${T(raw`H_0:\ \mu=14`)} <span class="op">·</span> ${T(raw`H_A:\ \mu\ne 14`)}</div>
+     <p>The 95% interval (${usd(CLO)}, ${usd(CHI)}) holds the believable values of ${T(raw`\mu`)}. Is $14 one of them?</p>
+     <p>${rb('du1',`Yes: $14 is inside the interval, so $14 is a believable value for μ. <b>Fail to reject</b> ${T('H_0')} at α = 0.05. There is not sufficient evidence that the pop-up’s mean order total is different from $14.`,'Decide','wide')}</p>
+     <p>Now drag μ₀ in the visual, or click <b>μ₀ = $15</b>. $15 is outside the interval, so we would <b>reject</b> ${T(raw`H_0:\ \mu=15`)}.</p>
+     <p class="note">The readout runs the actual two-sided t test for each μ₀. Watch the p-value cross 0.05 exactly where μ₀ crosses an end of the interval.</p>`,
+   viz:()=>duViz(false)},
+  {t:'Matching C and α',
+   body:()=>`<p>The match works because a C% interval and a two-sided test at ${T(raw`\alpha=1-C`)} use the same cutoff ${T('t^*')}.</p>
+     <table class="mini"><thead><tr><th>confidence level</th><th>matches a two-sided test at</th></tr></thead><tbody>
+      <tr><td>90%</td><td>${T(raw`\alpha = 0.10`)}</td></tr><tr><td>95%</td><td>${T(raw`\alpha = 0.05`)}</td></tr><tr><td>99%</td><td>${T(raw`\alpha = 0.01`)}</td></tr></tbody></table>
+     <div class="key-idea">μ₀ <b>inside</b> the C% interval → fail to reject ${T('H_0')} at ${T(raw`\alpha=1-C`)}.<br>μ₀ <b>outside</b> → reject ${T('H_0')}.</div>
+     <p>Switch between 90%, 95%, and 99% in the visual. A higher confidence level makes a wider interval, so it’s harder to reject: you need stronger evidence when α is smaller.</p>
+     <p class="note">This only works for <b>two-sided</b> tests (${T(raw`\ne`)}). For a one-sided test, use the five steps in section 8.</p>
+     <div class="pq"><p><b>Try it.</b> A two-sided test of ${T(raw`H_0:\ \mu=77`)} gives a p-value of <b>0.06</b>. Which intervals contain 77?</p>
+      <div class="sol">${rb('du2','p = 0.06 is bigger than 0.05 and 0.01, so we fail to reject at those levels: the <b>95% and 99%</b> intervals contain 77. It is smaller than 0.10, so we reject at α = 0.10: the <b>90%</b> interval does <b>not</b> contain 77.','Show solution','wide')}</div></div>`,
+   viz:()=>duViz(true)},
+  {t:'Reading an interval',
+   body:()=>`<p>Sometimes you’re handed an interval and asked to work backwards. Let’s say another analyst used the same pop-up sample (${T(raw`n=25`)}, ${T(raw`s=\$5`)}) and reported (${usd(RLO)}, ${usd(RHI)}), but forgot to say the confidence level.</p>
+     <ol>
+      <li>${XB} is the <b>midpoint</b>: ${T(raw`\frac{${RLO.toFixed(2)}+${RHI.toFixed(2)}}{2}`)} = ${rb('rd1',usd(CXB))}</li>
+      <li>ME is <b>half the width</b>: ${T(raw`\frac{${RHI.toFixed(2)}-${RLO.toFixed(2)}}{2}`)} = ${rb('rd2',usd((RHI-RLO)/2))}</li>
+      <li>${T('t^*')} = ME ÷ SE = ${T(raw`${((RHI-RLO)/2).toFixed(2)}\div 1.00`)} = ${rb('rd3',f3((RHI-RLO)/2/CSE))}</li>
+      <li>Confidence level = the area between ${T('-t^*')} and ${T('t^*')}: tcdf(−1.711, 1.711, 24) = ${rb('rd4','0.90, so 90%')}</li>
+     </ol>
+     <p class="note">The point estimate ${XB} is always in the middle of its interval. The true ${T(raw`\mu`)} may not be.</p>`,
+   viz:()=>({cap:'Reading a reported interval',tail:'n = 25, s = $5',body:mnlineSVG({xb:st.rev.rd1?CXB:null,lo:RLO,hi:RHI,ends:true,me:!!st.rev.rd2})})},
+  {t:'Practice',
+   body:()=>{ const s=(id,h)=>`<div class="sol">${rb(id,h,'Show solution','wide')}</div>`;
+     return `<div class="pq"><ol type="a">
+      <li>The manager builds a <b>99%</b> confidence interval for the mean wait time: (3.1, 5.9) minutes. Test ${T(raw`H_0:\ \mu=6`)} vs. ${T(raw`H_A:\ \mu\ne6`)} at ${T(raw`\alpha=0.01`)}.${s('dp1','6 is <b>outside</b> the interval, so reject H₀. There is sufficient evidence that the mean wait time is different from 6 minutes.')}</li>
+      <li>A <b>95%</b> interval for the mean number of donas per order is (2.6, 3.4). For ${T(raw`H_0:\ \mu=2.5`)} vs. ${T(raw`H_A:\ \mu\ne2.5`)}, what can you say at α = 0.05, 0.10, and 0.01?${s('dp2','α = 0.05: 2.5 is outside → <b>reject</b>. α = 0.10: the 90% interval is narrower, so 2.5 is still outside → <b>reject</b>. α = 0.01: the 99% interval is wider and might include 2.5 → <b>can’t tell</b> without more information.')}</li>
+      <li>A <b>98%</b> confidence interval is used to test a two-sided hypothesis. What is the significance level?${s('dp3','α = 1 − 0.98 = <b>0.02</b>')}</li>
+      <li>A two-sided t test of ${T(raw`H_0:\ \mu=50`)} gives p = 0.03. Do the 90%, 95%, and 99% intervals contain 50?${s('dp4','0.03 &lt; 0.10 and 0.03 &lt; 0.05: reject, so the <b>90% and 95% intervals do not</b> contain 50. 0.03 &gt; 0.01: fail to reject, so the <b>99% interval does</b>.')}</li>
+      <li>A 95% confidence interval for a mean is (8.40, 11.60). Find ${XB} and the margin of error.${s('dp5',`${XB} = (8.40 + 11.60)/2 = <b>10.00</b>. ME = (11.60 − 8.40)/2 = <b>1.60</b>.`)}</li>
+     </ol></div>`; },
+   viz:()=>duViz(true)}
+ ]},
+ {tab:'Hypothesis test',t:'Testing a claim about μ',steps:[
+  {t:'Is $15.80 unusual?',
+   body:()=>`<p>Barrio Donas’ average order has held at $14 for a long time, so ${T(raw`\mu = 14`)}.</p>
+     <p>Let’s say the owner launches a <b>combo deal</b>: any dona plus a café de olla for one price. The hope is that customers spend more per order.</p>
+     <p>During the first two weeks, the manager pulls a random sample of <b>45 orders</b>:</p>
+     <div class="line">${XB} <span class="op">=</span> ${rb('ht_x',usd(HXB))} <span class="op">·</span> ${T('s')} <span class="op">=</span> ${rb('ht_s',usd(HS))}</div>
+     <p>That’s higher than $14, but we know samples vary. Even if nothing had changed, ${XB} wouldn’t land exactly on $14.</p>
+     <div class="key-idea">Is $15.80 within the range of normal sample-to-sample variation, or is it evidence that the combo <b>increased</b> the mean order total?</div>`,
+   viz:()=>htViz('intro')},
+  {t:'Two competing claims',
+   enter:()=>{ st.ht.ha='gt'; st.ht.xb=HXB; },
+   body:()=>`<p>Same setup as Demo 7, with ${T(raw`\mu`)} in place of ${T('p')}.</p>
+     <div class="def"><b>Null hypothesis</b> ${T('H_0')}: the default, or “status quo”<br>
+       <b class="hi">Alternative hypothesis</b> ${T('H_A')}: the claim we are testing</div>
+     <p>${T('H_0')} is “innocent until proven guilty.” We only reject it if the evidence is strong enough. ${T('H_0')} always uses an equals sign.</p>
+     <table class="mini"><thead><tr><th>${T('H_A')}</th><th>type</th><th>the question says</th></tr></thead><tbody>
+       <tr><td>${T(raw`\mu>\mu_0`)}</td><td>right-sided</td><td>increased, higher, more than</td></tr>
+       <tr><td>${T(raw`\mu<\mu_0`)}</td><td>left-sided</td><td>decreased, lower, less than</td></tr>
+       <tr><td>${T(raw`\mu\ne \mu_0`)}</td><td>two-sided</td><td>changed, different</td></tr></tbody></table>
+     <p>The owner wants to know whether the combo <b>increased</b> the mean order total, and the status quo is $14. Click to reveal the hypotheses:</p>
+     <div class="line">${T('H_0')}: ${T(raw`\mu =`)} ${rb('ht_h0','14')} <span class="op">·</span> ${T('H_A')}: ${rb('ht_ha','μ > 14')}</div>`,
+   viz:()=>htViz('tails')},
+  {t:'Practice: hypotheses',
+   body:hpBody,
+   viz:hpViz},
+  {t:'Check the conditions',
+   body:()=>`<p>Before we trust the t distribution, we check the conditions. Click each to check it for the combo-deal sample:</p>
+     <table class="mini"><thead><tr><th>condition</th><th>combo deal</th></tr></thead><tbody>
+       <tr><td><b>Random</b><br>the sample is random and the values are independent</td><td>${rb('ht_k1','✓ a random sample of 45 orders')}</td></tr>
+       <tr><td><b>10%</b><br>n is under 10% of the population</td><td>${rb('ht_k2','✓ 45 is far less than 10% of all orders')}</td></tr>
+       <tr><td><b>σ unknown</b><br>so we use s and t</td><td>${rb('ht_k3','✓ The combo may have changed the spread too, so the old σ = $8 may no longer apply. Use s = $6.')}</td></tr>
+       <tr><td><b>Normal or large n</b><br>n &lt; 15: close to normal<br>15–40: unimodal, roughly symmetric<br>n &gt; 40: fine even if skewed</td><td>${rb('ht_k4','✓ n = 45 &gt; 40, so the t test is safe even though order totals are skewed')}</td></tr></tbody></table>
+     ${['ht_k1','ht_k2','ht_k3','ht_k4'].every(k=>st.rev[k])?`<div class="key-idea">All the conditions hold. If ${T('H_0')} is true, ${XB} is centered at $14 with standard error ${T(raw`s/\sqrt n=6/\sqrt{45}=\$${f2(HSE)}`)}, and the t statistic follows a t distribution with df = 44.</div>`:''}`,
+   viz:()=>htViz('cond')},
+  {t:'The test statistic',
+   enter:()=>{ st.ht.ha='gt'; st.ht.xb=HXB; st.ht.sw=[false,false,false,false]; },
+   body:()=>{ const w=st.ht.sw, c=(on,t)=>on?raw`\htmlStyle{color:var(--accInk)}{${t}}`:t,
+       Z=c(w[3],w[3]?'t':'z'), X=c(w[0],w[0]?raw`\bar x`:'x'), M=c(w[1],w[1]?raw`\mu_0`:raw`\mu`), S=c(w[2],w[2]?raw`\dfrac{s}{\sqrt{n}}`:raw`\sigma`);
+     const row=(i,lab,btn,why)=>`<div class="line"><button class="btn${w[i]?' on':''}" data-act="sw" data-v="${i}">${w[i]?'✓ ':''}${btn}</button><span>${w[i]?why:lab}</span></div>`;
+     return `<p>Start from the z-score you know: how many <b>standard deviations</b> a value is from the mean.</p>
+     ${D(raw`${Z}=\frac{${X}-${M}}{${S}}`)}
+     <p>Swap in the right things. Click each one:</p>
+     ${row(0,'The value we observed:',T('x')+' → '+XB,`Our observed value is the sample mean, ${XB} = $15.80.`)}
+     ${row(1,'The mean if H₀ is true:',T(raw`\mu`)+' → '+T(raw`\mu_0`),`If ${T('H_0')} is true, the mean of ${XB} is ${T(raw`\mu_0`)} = $14.`)}
+     ${row(2,'The spread of x̄:',T(raw`\sigma`)+' → '+T(raw`s/\sqrt n`),`The spread of ${XB} is ${T(raw`\sigma/\sqrt n`)}. We don’t know σ, so we use the standard error ${T(raw`s/\sqrt n`)}.`)}
+     ${row(3,'The name:','z → t',`Because we used ${T('s')}, the result follows a t distribution, not the normal. We call it ${T('t')}.`)}
+     ${w.every(Boolean)?`<div class="line">t <span class="op">=</span> ${T(raw`\frac{15.80-14}{6/\sqrt{45}}`)} <span class="op">=</span> ${T(raw`\frac{1.80}{${f4(HSE)}}`)} <span class="op">=</span> ${rb('ht_t',f2(HT))}</div>
+     <p>with ${T('df = n - 1 =')} ${rb('ht_df','44')}.</p>
+     <div class="key-idea">The test statistic tells us how many standard errors ${XB} is from ${T(raw`\mu_0`)}, assuming ${T('H_0')} is true. Here, $15.80 is about 2 standard errors above $14.</div>`:''}`; },
+   viz:()=>htViz('t')},
+  {t:'The p-value',
+   enter:()=>{ st.ht.ha='gt'; st.ht.xb=HXB; },
+   body:()=>`<p>How surprising is t = ${f2(HT)}?</p>
+     <div class="def"><b>P-value:</b> if ${T('H_0')} is true, the probability of getting a sample result <b>at least as extreme</b> as ours, in the direction of ${T('H_A')}. It assumes ${T('H_0')} is true, so it is <b>not</b> the probability that ${T('H_0')} is true.</div>
+     <p>The ${T('H_A')} is right-sided, so we want the area to the right of t = ${f2(HT)} under the t curve with df = 44. In Demo 7 this was a normalcdf; now it’s a <b>tcdf</b>:</p>
+     <div class="line">p-value <span class="op">=</span> ${T(raw`P(T\ge ${f2(HT)})`)} <span class="op">=</span> ${rb('ht_p',f4(HPV))}</div>
+     <div class="cmd">tcdf(<b>${f4(HT)}</b>, <b>999</b>, <b>44</b>)</div>
+     <table class="mini"><thead><tr><th>${T('H_A')}</th><th>p-value is…</th><th>tcdf</th></tr></thead><tbody>
+       <tr><td>${T(raw`\mu>\mu_0`)}</td><td>the area to the right</td><td><code>tcdf(t, 999, df)</code></td></tr>
+       <tr><td>${T(raw`\mu<\mu_0`)}</td><td>the area to the left</td><td><code>tcdf(−999, t, df)</code></td></tr>
+       <tr><td>${T(raw`\mu\ne \mu_0`)}</td><td>both tails</td><td><code>2 × tcdf(|t|, 999, df)</code></td></tr></tbody></table>
+     <div class="key-idea">Small p-value → a result like ours would be rare if ${T('H_0')} were true → evidence against ${T('H_0')}.</div>`,
+   viz:()=>htViz('p')},
+  {t:'The decision',
+   enter:()=>{ st.ht.ha='gt'; st.ht.xb=HXB; st.ht.a=0.05; },
+   body:()=>`<p>Before collecting data, we pick the <b>significance level</b> ${T(raw`\alpha`)}. Common choices are 0.10, 0.05, and 0.01.</p>
+     <div class="def"><b>p-value ≤ α:</b> reject ${T('H_0')}. The result is <b>statistically significant</b>.<br>
+       <b>p-value &gt; α:</b> fail to reject ${T('H_0')}.</div>
+     <p>The owner uses ${T(raw`\alpha=0.05`)}:</p>
+     <div class="line">${rb('ht_d',`${f4(HPV)} < 0.05, so we reject H₀`)}</div>
+     <p>Now switch α to 0.01 in the visual. Same data, different decision! That’s why α is chosen <b>before</b> looking at the data.</p>`,
+   viz:()=>htViz('decide')},
+  {t:'The conclusion',
+   body:()=>`<p>The decision is about ${T('H_0')}. The <b>conclusion</b> is about the shop’s orders, in plain words:</p>
+     <div class="key-idea">Reject ${T('H_0')}: “There <b>is</b> sufficient evidence to conclude that…”<br>Fail to reject: “There is <b>not</b> sufficient evidence to conclude that…”</div>
+     <p>${rb('ht_c','There is sufficient evidence to conclude that the mean order total at Barrio Donas has increased above $14 since the combo deal launched.','Show the conclusion','wide')}</p>
+     <p>The conclusion names the context (order totals), the parameter (the <b>mean</b>), and the direction in ${T('H_A')}. Had we failed to reject, that wouldn’t prove ${T('H_0')} true, just like “not guilty” doesn’t mean “innocent.” We never say we “accept” ${T('H_0')}.</p>`,
+   viz:htRecap},
+  {t:'On the TI-84',
+   enter:()=>{ resetPlay('ttest'); },
+   body:()=>`<p>The calculator does steps 2 and 3 with <b>T-Test</b> (the means version of 1-PropZTest). Follow these keystrokes, then type the values into the calculator.</p>
+     <ol class="ksteps">
+      <li>Press ${key('stat')}, then ${key('▶')} twice to reach <b>TESTS</b>.</li>
+      <li>Choose <b>2:T-Test</b>.</li>
+      <li>On <b>Inpt</b>, highlight <b>Stats</b> and press ${key('enter')}.</li>
+      <li>Fill in the lines:
+        <div class="line">μ0: <code>14</code><br>x̄: <code>${HXB}</code><br>Sx: <code>${HS}</code><br>n: <code>${HN}</code><br>μ: <code>&gt;μ0</code> (the sign in ${T('H_A')})</div></li>
+      <li>Move down to <b>Calculate</b> and press ${key('enter')}.</li>
+     </ol>
+     <p>${rb('ht_ti',`t = ${f4(HT)}, p = ${f4(HPV)}. Same as by hand. The calculator stops at the p-value, so you still compare it to α and write the conclusion.`,'Show the answer','wide')}</p>
+     <p class="note">Watch out: the TI-84 also has Z-Test, which needs σ. We don’t know σ, so it’s <b>T</b>-Test.</p>`,
+   viz:()=>playViz({nomodes:true})},
+  {t:'Practice: wait times',
+   enter:()=>{ resetPlay('ttest'); },
+   body:()=>{ const s=(id,h)=>`<div class="sol">${rb(id,h,'Show solution','wide')}</div>`;
+     return `<div class="pq"><p>The average wait from ordering to pickup has been <b>6 minutes</b>. After adding a second fryer, the manager times a random sample of <b>${WN}</b> orders: ${XB} = <b>${WXB} minutes</b>, ${T('s')} = <b>${WS} minutes</b>. Is there evidence that the mean wait has <b>decreased</b>? Use ${T(raw`\alpha=0.05`)}.</p>
+     <ol type="a">
+      <li>State the hypotheses.${s('wp1',`${T('H_0')}: ${T(raw`\mu = 6`)} · ${T('H_A')}: ${T(raw`\mu < 6`)}`)}</li>
+      <li>Check the conditions.${s('wp2','Random sample ✓. 49 orders is under 10% of all orders ✓. σ unknown, so use t ✓. n = 49 &gt; 40, so the t test is safe even if wait times are skewed ✓.')}</li>
+      <li>Find the test statistic.${s('wp3',`${T(raw`t=\frac{5.4-6}{2.1/\sqrt{49}}=\frac{-0.6}{0.3}=${f2(WT)}`)}, df = 48`)}</li>
+      <li>Find the p-value.${s('wp4',`Left-sided: tcdf(−999, ${f2(WT)}, 48) ≈ <b>${f4(WPV)}</b>`)}</li>
+      <li>Make a decision.${s('wp5',`${f4(WPV)} &lt; 0.05, so <b>reject ${T('H_0')}</b>.`)}</li>
+      <li>State your conclusion in context.${s('wp6','There is sufficient evidence to conclude that the mean wait time has decreased below 6 minutes since the second fryer was added.')}</li>
+     </ol></div>`; },
+   viz:()=>playViz({nomodes:true})}
+ ]},
+ {tab:'Practice',t:'Practice assignment',practice:true,steps:[
+  {t:'Practice assignment',
+   body:()=>practiceHTML(),
+   viz:playViz}
+ ]},
+ {tab:'Summary',t:'Summary',wide:true,steps:[
+  {t:'Summary',body:()=>summaryHTML(),viz:null}
+ ]}
+];
+
+/* ---------- practice assignment ---------- */
+const P1={mu:95,sg:40,n:64}; P1.se=P1.sg/Math.sqrt(P1.n);
+const P2={xb:11.2,s:4.1,n:30}; P2.se=P2.s/Math.sqrt(P2.n); P2.t=tstar(.9,P2.n-1); P2.me=P2.t*P2.se;
+const P3={lo:690,hi:735}; P3.xb=(P3.lo+P3.hi)/2; P3.me=(P3.hi-P3.lo)/2;
+const P4={d:[34,28,37,31,40,33,29,36,38,32],m0:30}; P4.n=P4.d.length; P4.xb=meanOf(P4.d); P4.s=sdA(P4.d); P4.se=P4.s/Math.sqrt(P4.n); P4.t=(P4.xb-P4.m0)/P4.se; P4.p=2*(1-Tcdf(Math.abs(P4.t),P4.n-1));
+const PRACTICE_IDS=['q1a','q1b','q1c','q1d','q1e','q2a','q2b','q2c','q2d','q2e','q3a','q3b','q3c','q3d','q4a','q4b','q4c','q4d','q4e','q4f'];
+function practiceHTML(){
+  const s=(id,h)=>`<div class="sol">${rb(id,h,'Show solution','wide')}</div>`;
+  return `<p>Same style as the homework, new contexts. Work each part with the calculator, then check the solution.</p>
+  <div class="row" style="display:flex;gap:.5em;margin:.4em 0"><button class="btn" data-act="allsol">${st.showAll?'Hide':'Show'} all solutions</button></div>
+  <div class="pq"><p><b>1.</b> A streaming service finds that daily watch time per subscriber is <b>right-skewed</b>, with a mean of <b>95 minutes</b> and a standard deviation of <b>40 minutes</b>. An analyst takes a random sample of <b>64</b> subscribers.</p>
+   <ol type="a">
+    <li>Describe the sampling distribution of the sample mean watch time. Check any conditions you need.${s('q1a',`Approximately normal with ${T(raw`\mu_{\bar x}=95`)} and ${T(raw`\sigma_{\bar x}=\frac{40}{\sqrt{64}}=5`)} minutes.<br>Conditions: random sample ✓; 64 is less than 10% of all subscribers ✓; the population is skewed, but n = 64 ≥ 30, so the CLT applies ✓.`)}</li>
+    <li>What is the probability the sample mean is <b>less than 88 minutes</b>?${s('q1b',`normalcdf(−999, 88, 95, 5) ≈ <b>${f4(ncdf(-999,88,95,5))}</b>`)}</li>
+    <li>What is the probability the sample mean is <b>between 90 and 100 minutes</b>?${s('q1c',`normalcdf(90, 100, 95, 5) ≈ <b>${f4(ncdf(90,100,95,5))}</b>`)}</li>
+    <li>Above what value do the top 5% of sample means fall?${s('q1d',`invNorm(0.05, 95, 5, RIGHT) ≈ <b>${f4(inorm(.95,95,5))}</b> minutes`)}</li>
+    <li>Why can’t we use normalcdf(120, 999, 95, 40) for the probability that <b>one</b> subscriber watches more than 120 minutes?${s('q1e','Individual watch times are right-skewed, not normal. The CLT only applies to averages of a large enough sample, not to one value.')}</li>
+   </ol></div>
+  <div class="pq"><p><b>2.</b> A gym takes a random sample of <b>30</b> members and records how many times each visited last month: ${XB} = <b>11.2</b> visits, ${T('s')} = <b>4.1</b> visits. A histogram of the data is single-peaked and roughly symmetric.</p>
+   <ol type="a">
+    <li>Find the point estimate and the standard error.${s('q2a',`Point estimate ${XB} = 11.2 visits. ${T(raw`SE=\frac{4.1}{\sqrt{30}}=${f4(P2.se)}`)}`)}</li>
+    <li>Find the critical value for a 90% confidence interval.${s('q2b',`df = 29. invT(0.95, 29) → ${T(raw`t^*=${f4(P2.t)}`)}`)}</li>
+    <li>Construct a 90% confidence interval for the mean number of visits for all members.${s('q2c',`ME = ${f4(P2.t)} × ${f4(P2.se)} = ${f4(P2.me)}. 11.2 ± ${f4(P2.me)} = <b>(${f4(P2.xb-P2.me)}, ${f4(P2.xb+P2.me)})</b>. TInterval with x̄ = 11.2, Sx = 4.1, n = 30, C-Level = 0.9 gives the same.`)}</li>
+    <li>Write a one-sentence interpretation of your interval.${s('q2d',`We are 90% confident that the mean number of monthly visits for all gym members is between ${f2(P2.xb-P2.me)} and ${f2(P2.xb+P2.me)}.`)}</li>
+    <li>If 500 different analysts each took their own random sample of 30 members and built a 90% interval, how many intervals would we predict contain the true mean?${s('q2e','90% of 500 = <b>450</b> intervals.')}</li>
+   </ol></div>
+  <div class="pq"><p><b>3.</b> A union agreement says entry-level warehouse workers average <b>$720</b> a week. A union representative takes a random sample of 40 workers and gets a 95% confidence interval for the mean weekly pay of <b>($690, $735)</b>.</p>
+   <ol type="a">
+    <li>What are the point estimate and the margin of error?${s('q3a',`${XB} = (690 + 735)/2 = <b>$${P3.xb.toFixed(2)}</b>. ME = (735 − 690)/2 = <b>$${P3.me.toFixed(2)}</b>.`)}</li>
+    <li>Test ${T(raw`H_0:\ \mu=720`)} vs. ${T(raw`H_A:\ \mu\ne720`)} using the interval. What is α, and what is your decision?${s('q3b','α = 1 − 0.95 = 0.05. $720 is <b>inside</b> the interval, so we fail to reject H₀. There is not sufficient evidence that mean weekly pay differs from $720.')}</li>
+    <li>True or false: the sample standard deviation equals the population standard deviation σ.${s('q3c','<b>False.</b> s comes from the sample and estimates σ. We almost never know σ, which is why we use t.')}</li>
+    <li>A different two-sided test gives p = 0.04. Which of the 90%, 95%, and 99% intervals contain μ₀?${s('q3d','0.04 &lt; 0.10 and &lt; 0.05: reject, so the 90% and 95% intervals do <b>not</b> contain μ₀. 0.04 &gt; 0.01: the <b>99%</b> interval does.')}</li>
+   </ol></div>
+  <div class="pq"><p><b>4.</b> A meal-kit company claims its kits take <b>30 minutes</b> to prepare, on average. A reviewer times 10 randomly chosen kits (in minutes):</p>
+   <div class="line" style="font-family:var(--mono)">${P4.d.join('&nbsp;&nbsp;')}</div>
+   <p>Is there evidence that the mean prep time is <b>different</b> from 30 minutes? Use ${T(raw`\alpha=0.05`)}.</p>
+   <ol type="a">
+    <li>State the hypotheses. What must you assume about prep times, and why?${s('q4a',`${T(raw`H_0:\ \mu=30`)} · ${T(raw`H_A:\ \mu\ne30`)}. Since n = 10 &lt; 15, prep times should be approximately <b>normal</b> (check a histogram or boxplot), and the kits should be a random sample.`)}</li>
+    <li>Find ${XB} and ${T('s')}.${s('q4b',`${XB} = ${f2(P4.xb)}, s = ${f4(P4.s)}. (Enter the data in L1 and use 1-Var Stats.)`)}</li>
+    <li>Find the test statistic.${s('q4c',`${T(raw`t=\frac{${f2(P4.xb)}-30}{${f4(P4.s)}/\sqrt{10}}=\frac{${f2(P4.xb-30)}}{${f4(P4.se)}}=${f4(P4.t)}`)}, df = 9`)}</li>
+    <li>Find the p-value.${s('q4d',`Two-sided: 2 × tcdf(${f4(P4.t)}, 999, 9) ≈ <b>${f4(P4.p)}</b>. Or T-Test with Inpt: Data, List: L1, μ0 = 30, μ: ≠μ0.`)}</li>
+    <li>Make a decision and state your conclusion in context.${s('q4e',`${f4(P4.p)} &lt; 0.05, so reject H₀. There is sufficient evidence to conclude that the mean prep time for these meal kits is different from 30 minutes.`)}</li>
+    <li>Would a 99% confidence interval for μ contain 30?${s('q4f',`Yes. p = ${f4(P4.p)} &gt; 0.01, so a two-sided test at α = 0.01 would fail to reject, which means 30 is inside the 99% interval.`)}</li>
+   </ol></div>`;
+}
+function summaryHTML(){
+  const c=(h,b)=>`<div class="def"><h3>${h}</h3>${b}</div>`;
+  return `<div class="sheet">
+   ${c('Parameter vs. statistic',`<p>${T(raw`\mu`)} and ${T(raw`\sigma`)} = population mean and standard deviation (parameters). Fixed, usually unknown.</p><p>${XB} and ${T('s')} = sample mean and standard deviation (statistics). Change from sample to sample.</p>`)}
+   ${c('Sampling distribution of x̄',`${D(raw`\bar x\sim N\left(\mu,\ \tfrac{\sigma}{\sqrt{n}}\right)`)}<p class="note">Conditions: random, independent, n ≤ 10% of the population, and a normal population <b>or</b> n ≥ 30 (Central Limit Theorem).</p>`)}
+   ${c('Value → probability',`<div class="cmd">normalcdf(lower, upper, μ, σ/√n)</div><p class="note">Use σ/√n for an average. For one value, use σ, and only if the population is normal.</p>`)}
+   ${c('Probability → value',`<div class="cmd">invNorm(area, μ, σ/√n, LEFT | CENTER | RIGHT)</div><p class="note">TI-83/84 Plus: area to the left only.</p>`)}
+   ${c('σ unknown → t',`${D(raw`SE=\frac{s}{\sqrt n}\qquad t=\frac{\bar x-\mu}{s/\sqrt n}`)}<p class="note">df = n − 1. Symmetric around 0, heavier tails than the normal, closer to normal as df grows.<br>tcdf(lower, upper, df) · invT(area to the left, df)</p>`)}
+   ${c('t confidence interval',`${D(raw`\bar x\pm t^*\frac{s}{\sqrt{n}}`)}<p class="note">t* = invT(1 − (1 − C)/2, n − 1)<br>Calculator: STAT → TESTS → 8:TInterval<br>n &lt; 15: data close to normal · 15–40: unimodal, roughly symmetric · n &gt; 40: fine if skewed</p>`)}
+   ${c('Interpretation and width',`<p>“We are C% confident that the mean [variable] for all [population] is between ___ and ___.”</p><p class="note">C% of intervals built this way contain μ. Higher C → wider. Bigger n → narrower.</p>`)}
+   ${c('CI ↔ two-sided test',`<p>μ₀ inside the C% interval → fail to reject at α = 1 − C. Outside → reject.</p><p class="note">x̄ = midpoint of the interval. ME = half its width. Two-sided tests only.</p>`)}
+   ${c('Hypothesis test for μ',`<p>1. ${T(raw`H_0:\ \mu=\mu_0`)} vs. ${T(raw`H_A:\ \mu>\mu_0,\ \mu<\mu_0,\ \text{or}\ \mu\ne\mu_0`)}</p>${D(raw`t=\frac{\bar x-\mu_0}{s/\sqrt n},\quad df=n-1`)}<p>2. Test statistic (above).</p><p>3. p-value: tcdf, right tail, left tail, or 2 × the tail beyond |t|.</p><p>4. p-value ≤ α → reject ${T('H_0')}; otherwise fail to reject.</p><p>5. Conclude in context, about the mean.</p><p class="note">Calculator: STAT → TESTS → 2:T-Test</p>`)}
+   ${c('Proportions (Demo 7) vs. means (Demo 9)',`<table class="mini"><thead><tr><th></th><th>proportion</th><th>mean</th></tr></thead><tbody>
+     <tr><td>statistic</td><td>${T(raw`\hat p`)}</td><td>${XB}</td></tr>
+     <tr><td>spread</td><td>${T(raw`\sqrt{p(1-p)/n}`)}</td><td>${T(raw`\sigma/\sqrt n`)}</td></tr>
+     <tr><td>SE</td><td>${T(raw`\sqrt{\hat p(1-\hat p)/n}`)}</td><td>${T(raw`s/\sqrt n`)}</td></tr>
+     <tr><td>critical value</td><td>${T('z^*')}</td><td>${T('t^*')}, df = n − 1</td></tr>
+     <tr><td>interval</td><td>1-PropZInt</td><td>TInterval</td></tr>
+     <tr><td>test</td><td>1-PropZTest</td><td>T-Test</td></tr></tbody></table>`)}
+  </div>`;
+}
+
+/* ================================================================
+   RENDER
+   ================================================================ */
+const FLAT=[]; SECS.forEach((S,si)=>S.steps.forEach((s,i)=>FLAT.push([si,i])));
+const cur=()=>SECS[st.sec].steps[st.step];
+const fx=h=>(h||'').replace(/σ_x̄/g,T(sxTxt)).replace(/x̄/g,XB);
+function renderTabs(){
+  $('#tabs').innerHTML=SECS.map((S,i)=>`<button class="tab${i===st.sec?' on':''}" data-tab="${i}"><b>${i+1}</b>${S.tab}</button>`).join('');
+  const on=$('#tabs .tab.on'); on&&on.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function renderBody(){
+  for(const k in REG) delete REG[k];
+  const S=SECS[st.sec], s=cur(), pb=$('#pbody'), top=pb.scrollTop;
+  const num=S.steps.length>1?`${st.sec+1}.${st.step+1}`:`${st.sec+1}`;
+  pb.innerHTML=`<div class="shead"><span class="num">${num}</span><h2>${s.t.replace(/x̄/g,XB)}</h2></div>${s.body()}`;
+  pb.scrollTop=top;
+}
+function renderNav(){
+  const S=SECS[st.sec], g=FLAT.findIndex(f=>f[0]===st.sec&&f[1]===st.step);
+  $('#pnav').innerHTML=`<button class="btn" data-act="prev"${g?'':' disabled'}>← Back</button>
+    <div class="dots">${S.steps.length>1?S.steps.map((x,i)=>`<button class="dot${i===st.step?' cur':i<st.step?' past':''}" data-step="${i}" title="${x.t}" aria-label="Step ${i+1}: ${x.t}"></button>`).join(''):''}</div>
+    <button class="btn primary" data-act="next"${g<FLAT.length-1?'':' disabled'}>Next →</button>`;
+}
+function renderViz(onlyBody){
+  const s=cur(); if(!s.viz){ $('#stage').innerHTML=''; return; }
+  const v=s.viz();
+  const ae=document.activeElement, fk=!onlyBody&&ae&&ae.closest&&ae.closest('#stage')&&ae.dataset&&ae.dataset.act?`[data-act="${ae.dataset.act}"]${ae.dataset.v!=null?`[data-v="${ae.dataset.v}"]`:''}`:null;
+  const fsv=ae&&ae.matches&&ae.matches('svg[data-drag]');
+  if(onlyBody&&$('#vbody')){ $('#vbody').innerHTML=v.body; $('#vtail').innerHTML=fx(v.tail); $('#vcapt').innerHTML=fx(v.cap); }
+  else $('#stage').innerHTML=`<div class="viz"><div class="vcap"><span id="vcapt">${fx(v.cap)}</span><span id="vtail">${fx(v.tail)}</span></div><div class="vbody" id="vbody">${v.body}</div>${v.ctl?`<div class="ctl">${v.ctl}</div>`:''}</div>`;
+  if(fk){ const n=$('#stage '+fk); if(n) n.focus({preventScroll:true}); }
+  if(fsv){ const n=$('#vbody svg[data-drag]'); if(n) n.focus({preventScroll:true}); }
+  applyHL();
+  st.pour=false; st.anim=false;
+}
+function render(){
+  $('#main').classList.toggle('wide',!!SECS[st.sec].wide);
+  renderTabs(); renderBody(); renderNav(); renderViz();
+}
+function go(sec,step,fresh){
+  st.anim=(sec===1&&step===1&&st.sec===1&&st.step===0);
+  st.sec=sec; st.step=step; const s=cur(); st.hl=null;
+  if(s.enter) s.enter();
+  render(); if(fresh!==false){ $('#pbody').scrollTop=0; }
+}
+function goFlat(d){ const g=FLAT.findIndex(f=>f[0]===st.sec&&f[1]===st.step)+d; if(g<0||g>=FLAT.length) return; go(FLAT[g][0],FLAT[g][1]); }
+
+/* ---------- hover links between the lesson text and the visual ---------- */
+function applyHL(){
+  const k=st.hl;
+  $$('#stage [data-k]').forEach(n=>n.classList.toggle('hot',!!k&&n.dataset.k.split(' ').includes(k)));
+  $$('#pbody [data-hl]').forEach(n=>n.classList.toggle('hot',!!k&&n.dataset.hl===k));
+}
+$('#pbody').addEventListener('pointerover',e=>{ const el=e.target.closest('[data-hl]'); const k=el?el.dataset.hl:null; if(k!==st.hl){ st.hl=k; applyHL(); } });
+$('#pbody').addEventListener('pointerleave',()=>{ st.hl=null; applyHL(); });
+$('#stage').addEventListener('pointerover',e=>{ const el=e.target.closest('.day'); if(!el) return; const m=/day(\d+)/.exec(el.dataset.k); if(m) el.setAttribute('aria-label',`${dayLab(+m[1])}: average ${usd(MONTH[+m[1]].xb)}`); });
+
+/* ---------- actions ---------- */
+const ACT={
+  prev:()=>goFlat(-1), next:()=>goFlat(1),
+  pick:v=>{ st.pick=+v; delete st.rev.qn; delete st.rev.qr; renderBody(); renderViz(); },
+  sort:v=>{ const [i,a]=v.split(':'); st.sort[i]=a; renderViz(); },
+  open:v=>{ openDay(Math.min(+v,25)); if(+v>25) simAdd(sim64,+v-25); st.pour=+v===1; renderBody(); renderViz(); },
+  clearsim:()=>{ sim64=mkSim(64,10,18,0.1); st.hist=[]; st.today=null; renderBody(); renderViz(); },
+  resetsim:()=>{ sim64=mkSim(64,10,18,0.1); simAdd(sim64,1000); renderBody(); renderViz(); },
+  nclt:v=>{ st.nclt=+v; renderBody(); renderViz(); },
+  zoom:v=>{ st.zoom=v==='1'; renderViz(); },
+  cutmode:v=>{ st.cut.mode=v; if(v==='btw'){ st.cut.lo=13.5; st.cut.a=15; } else if(v==='lt'){ st.cut.a=13; } else st.cut.a=15.5; renderViz(); },
+  tail:v=>{ st.inv.tail=v; renderViz(); },
+  tsn:v=>{ st.tsn=+v; renderViz(); },
+  tsadd:v=>{ tsSim(); tsAdd(+v); renderViz(); },
+  flip:()=>{ newFlip(); renderViz(); },
+  flipmiss:()=>{ let i=0; do newFlip(); while(st.flip.hit&&++i<500); renderViz(); },
+  cap:v=>{ capAdd(+v); renderBody(); renderViz(); },
+  capclear:()=>{ st.cap.runs=[]; capAdd(1); renderBody(); renderViz(); },
+  newnet:()=>{ st.net.z=null; renderViz(); },
+  netn:v=>{ st.net.n=+v; renderViz(); },
+  duC:v=>{ st.du.C=+v; renderViz(); },
+  mu0:v=>{ st.du.mu0=+v; renderViz(); },
+  pmode:v=>{ resetPlay(v); renderViz(); },
+  ptail:v=>{ st.play.tail=v; renderViz(); },
+  palt:v=>{ st.play.alt=v; renderViz(); },
+  ha:v=>{ st.ht.ha=v; renderViz(); },
+  sw:v=>{ st.ht.sw[+v]=!st.ht.sw[+v]; renderBody(); renderViz(); },
+  hpsign:v=>{ const H=st.hp; H.sel[H.q]=v; H.res[H.q]=null; renderBody(); renderViz(); },
+  hpnav:v=>{ const H=st.hp; H.q=Math.max(0,Math.min(HPQ.length-1,H.q+ +v)); renderBody(); renderViz(); },
+  hpcheck:()=>{ const H=st.hp, i=H.q, q=HPQ[i], v=hpVal(H.val[i]), sg=H.sel[i];
+    if(v==null||!sg) H.res[i]=['Type μ₀ and pick a sign for H<sub>A</sub> first.'];
+    else { const e=[]; if(Math.abs(v-q.m0)>1e-9) e.push('Not quite: check μ₀. It’s the value from the claim that was true before, the status quo.'); if(sg!==q.ha) e.push('Not quite: check the sign. Look for the key word in the question (increased, decreased, different…).'); H.res[i]=e.length?e:'ok'; }
+    renderBody(); },
+  alpha:v=>{ st.ht.a=+v; renderViz(); },
+  htreset:()=>{ st.ht.xb=HXB; renderViz(); },
+  pclear:()=>{ st.play.out=null; renderViz(); },
+  prun:()=>{ runPlay(); renderViz(); },
+  allsol:()=>{ st.showAll=!st.showAll; PRACTICE_IDS.forEach(k=>st.rev[k]=st.showAll); renderBody(); }
+};
+const BODY_REVEALS=/^(pr|qr|lo|hi|me|ht_k[1234])$/;
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const tab=t.closest('[data-tab]'); if(tab){ go(+tab.dataset.tab,0); return; }
+  const dot=t.closest('[data-step]'); if(dot){ go(st.sec,+dot.dataset.step); return; }
+  const r=t.closest('[data-rid]'); if(r){ const id=r.dataset.rid, R=REG[id]; if(!R||st.rev[id]) return;   // reveals are one-way, so selecting a solution never hides it
+    st.rev[id]=true;
+    if(BODY_REVEALS.test(id)) renderBody();
+    else { const b=document.createElement('span'); b.className=r.className+' on'; b.dataset.rid=id; b.setAttribute('role','group'); b.setAttribute('aria-label','Revealed answer'); b.innerHTML=R.ans; r.replaceWith(b); }
+    renderViz(); return; }
+  const ins=t.closest('[data-ins]'); if(ins){ const a=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.pf?document.activeElement:lastPF; if(a){ const p=a.selectionStart??a.value.length; a.value=a.value.slice(0,p)+ins.dataset.ins+a.value.slice(a.selectionEnd??p); st.play.f[a.dataset.pf]=a.value; a.focus(); const np=p+ins.dataset.ins.length; a.setSelectionRange(np,np); } return; }
+  const a=t.closest('[data-act]'); if(a&&a.dataset.act&&ACT[a.dataset.act]){ ACT[a.dataset.act](a.dataset.v,a); }
+});
+let lastPF=null;
+document.addEventListener('focusin',e=>{ if(e.target.dataset&&e.target.dataset.pf) lastPF=e.target; });
+document.addEventListener('mousedown',e=>{ if(e.target.closest('[data-ins]')) e.preventDefault(); });
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.pf){ st.play.f[t.dataset.pf]=t.value; return; }
+  if(t.dataset.hp){ const H=st.hp; H.val[H.q]=t.value; H.res[H.q]=null; const fb=$('#hpfb'); if(fb) fb.innerHTML=''; renderViz(true); return; }
+  const id=t.dataset.in; if(!id) return; const v=+t.value; let out='';
+  switch(id){
+    case 'area': st.inv.area=v/100; out=f2(st.inv.area); break;
+    case 'wig': st.wig=v/10; out='± '+usd(st.wig); break;
+    case 'C': st.C=v/100; out=v+'%'; break;
+    case 'tdf': st.tdf=v; out='df = '+v; break;
+    case 'df': st.df=v; out='df = '+v; break;
+    case 'netC': st.net.C=v/100; out=v+'%'; break;
+    case 'netN': st.net.n=posToN(v); out='n = '+st.net.n; break;
+  }
+  const o=$(`[data-out="${id}"]`); if(o) o.textContent=out;
+  renderViz(true);
+});
+const dragStep={cut:20,ht:20,mu0:20};
+function setDrag(k,v,h){ const r=Math.round(v*dragStep[k])/dragStep[k];
+  if(k==='cut'){ if(h==='lo') st.cut.lo=r; else st.cut.a=r; }
+  else if(k==='ht') st.ht.xb=r;
+  else if(k==='mu0') st.du.mu0=r; }
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea')){ if(e.key==='Enter'&&e.target.dataset.pf){ runPlay(); renderViz(); } if(e.key==='Enter'&&e.target.dataset.hp) ACT.hpcheck(); return; }
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'&&e.target.tagName!=='BUTTON'){ e.preventDefault(); e.target.click(); return; }
+  const dsv=e.target.closest&&e.target.closest('svg[data-drag]');
+  if(dsv&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){ const d=(e.key==='ArrowRight'?1:-1)*0.05, k=dsv.dataset.drag, x0=+dsv.dataset.x0, x1=+dsv.dataset.x1, cl=v=>Math.min(x1,Math.max(x0,v));
+    if(k==='cut'){ const h=st.cut.mode==='btw'&&e.shiftKey?'lo':'a'; setDrag('cut',cl(st.cut[h]+d),h); }
+    else if(k==='ht') setDrag('ht',cl(st.ht.xb+d));
+    else if(k==='mu0') setDrag('mu0',cl(st.du.mu0+d));
+    e.preventDefault(); renderViz(true); return; }
+  if(e.key==='ArrowRight'){ goFlat(1); e.preventDefault(); } else if(e.key==='ArrowLeft'){ goFlat(-1); e.preventDefault(); }
+});
+
+/* ---------- dragging on charts ---------- */
+let drag=null;
+function svgX(svg,clientX){ const pt=svg.createSVGPoint(); pt.x=clientX; pt.y=0; const m=svg.getScreenCTM(); return m?pt.matrixTransform(m.inverse()).x:0; }
+function svgVal(svg,clientX){ const x0=+svg.dataset.x0, x1=+svg.dataset.x1; return Math.min(x1,Math.max(x0,x0+(svgX(svg,clientX)-CG.L)/(CG.W-CG.L-CG.R)*(x1-x0))); }
+function dragTo(clientX){
+  const svg=$('#vbody svg[data-drag]'); if(!svg||!drag) return;
+  setDrag(drag.kind,svgVal(svg,clientX),drag.h); renderViz(true);
+}
+$('#stage').addEventListener('pointerdown',e=>{
+  const svg=e.target.closest('svg[data-drag]'); if(!svg) return;
+  const kind=svg.dataset.drag; let h='a';
+  if(kind==='cut'&&st.cut.mode==='btw'){ const v=svgVal(svg,e.clientX); h=Math.abs(v-st.cut.lo)<Math.abs(v-st.cut.a)?'lo':'a'; }
+  drag={kind,h}; e.preventDefault(); dragTo(e.clientX);
+});
+window.addEventListener('pointermove',e=>{ if(drag) dragTo(e.clientX); });
+window.addEventListener('pointerup',()=>{ drag=null; });
+window.addEventListener('pointercancel',()=>{ drag=null; });
+
+/* ---------- theme ---------- */
+function setTheme(t){ st.theme=t; document.documentElement.dataset.theme=t; $('#themeBtn').innerHTML=t==='dark'?'&#9790;':'&#9728;'; }
+$('#themeBtn').addEventListener('click',()=>{ const t=st.theme==='dark'?'light':'dark'; setTheme(t); try{ localStorage.setItem('sd-theme',t); }catch(e){} });
+{ let t=null; try{ t=localStorage.getItem('sd-theme'); }catch(e){}
+  if(t!=='light'&&t!=='dark') t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  setTheme(t); }
+
+/* deep links: #3.2 = section 3, step 2 */
+function hashPos(){ const m=/^#(\d+)(?:\.(\d+))?$/.exec(location.hash); if(!m) return null; const si=+m[1]-1, i=m[2]?+m[2]-1:0; return SECS[si]&&SECS[si].steps[i]?[si,i]:null; }
+const _go=go; go=function(sec,step,fresh){ _go(sec,step,fresh); const n=SECS[sec].steps.length>1?`${sec+1}.${step+1}`:`${sec+1}`; if(location.hash!=='#'+n) history.replaceState(null,'','#'+n); };
+window.addEventListener('hashchange',()=>{ const p=hashPos(); if(p&&(p[0]!==st.sec||p[1]!==st.step)) go(p[0],p[1]); });
+
+{ const p=hashPos(); go(p?p[0]:0,p?p[1]:0); }
+})();
+</script>
+</body>
+</html>
